@@ -311,8 +311,11 @@ th.ef-th { padding:8px 8px 8px 12px; }
 .dfc-row-group td { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:#57534e; border-top:2px solid #f5f4f2; border-bottom:1px solid #e7e5e4; }
 .dfc-row-sub td:first-child { padding-left:28px; color:#57534e; font-size:12px; }
 .dfc-row-total-rl td  { font-weight:800; font-size:14px; border-top:3px solid #16a34a; }
-.dfc-row-total-rl td  { background:#dcfce7; color:#166534; }
-.dfc-row-total-rl.negativo td { background:#fee2e2; color:#991b1b; border-top-color:#dc2626; }
+.dfc-row-total-rl td  { background:#f8fafc; color:#1f2937; border-top-color:#94a3b8; }
+.dfc-row-geracao td { font-weight:800; font-size:14px; background:#eff6ff; color:#1e3a8a; border-top:2px solid #3b82f6; border-bottom:2px solid #3b82f6; }
+.dfc-conferencia { display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; margin-top:12px; padding:10px 14px; border-radius:10px; font-size:12.5px; color:#44403c; }
+.dfc-conferencia.ok { background:#f0fdf4; border:1px solid #bbf7d0; }
+.dfc-conferencia.dif { background:#fff7ed; border:1px solid #fed7aa; }
 .dfc-val-pos { color:#166534; }
 .dfc-val-neg { color:#dc2626; }
 .dfc-val-zero { color:#a8a29e; }
@@ -562,6 +565,77 @@ body.sem-excluir button[onclick^="excluirDoDetalheDre("], body.sem-excluir #btn-
 .kpi-card-period { font-size:10px; color:#d6d3d1; margin-top:1px; }
 
 
+
+
+/* ── Dashboard: painel das metas ── */
+.mg-painel { background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:18px 18px 16px; margin-bottom:18px; }
+.mg-painel-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+.mg-painel-tit { font-family:'Sora',sans-serif; font-size:15px; font-weight:800; color:#1c1917; letter-spacing:-.1px; }
+.mg-painel-sub { font-size:12px; color:#a8a29e; margin-top:2px; }
+.mg-legenda { display:flex; gap:12px; font-size:11px; color:#78716c; font-weight:600; }
+.mg-legenda span { display:inline-flex; align-items:center; gap:5px; }
+.mg-legenda i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+/* ══ Medidores de Metas (v2) ══ */
+.mg-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:2px 2px 6px; }
+@media (max-width: 1100px) { .mg-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .mg-grid { grid-template-columns:1fr; } }
+.mg-card { background:#fff; border:1px solid #ece9e5; border-radius:14px; padding:12px 12px 10px; display:flex; flex-direction:column; gap:6px; position:relative; transition:box-shadow .15s, transform .15s; }
+.mg-card:hover { box-shadow:0 6px 20px rgba(28,25,23,.07); transform:translateY(-1px); }
+.mg-card::after { content:''; position:absolute; left:12px; right:12px; top:0; height:3px; border-radius:0 0 3px 3px; background:var(--mg-cor,#e7e5e4); }
+.mg-head { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; min-height:30px; }
+.mg-titulo { font-size:12.5px; font-weight:700; color:#44403c; line-height:1.25; letter-spacing:.1px; }
+.mg-tipo { flex-shrink:0; font-size:8.5px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#78716c; background:#f5f5f4; border-radius:5px; padding:2px 5px; cursor:help; }
+.mg-svg { width:100%; max-width:210px; margin:0 auto; display:block; overflow:visible; }
+.mg-svg .mg-prog { animation:mgProg .9s cubic-bezier(.22,1,.36,1) both; }
+.mg-svg .mg-needle { animation:mgNeedle .9s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mgProg { from { stroke-dashoffset:100; } }
+@keyframes mgNeedle { from { transform:rotate(-90deg); } }
+.mg-valor { text-align:center; font-family:'Sora',sans-serif; font-size:21px; font-weight:800; color:#1c1917; letter-spacing:-.4px; line-height:1.1; margin-top:-4px; white-space:nowrap; }
+.mg-rodape { display:flex; flex-direction:column; gap:3px; border-top:1px dashed #ece9e5; padding-top:7px; }
+.mg-linha { display:flex; align-items:baseline; justify-content:space-between; gap:6px; min-width:0; }
+.mg-rot { font-size:9.5px; font-weight:700; color:#a8a29e; text-transform:uppercase; letter-spacing:.5px; flex-shrink:0; }
+.mg-num { font-family:'DM Mono',monospace; font-size:12px; font-weight:700; color:#44403c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mg-status { align-self:center; display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+.mg-status.ok   { color:#15803d; background:#dcfce7; }
+.mg-status.warn { color:#b45309; background:#fef3c7; }
+.mg-status.bad  { color:#b91c1c; background:#fee2e2; }
+.mg-status.vazio { color:#78716c; background:#f5f5f4; cursor:pointer; border:1px dashed #d6d3d1; }
+.mg-status.vazio:hover { color:var(--accent); border-color:var(--accent); background:#fff7ed; }
+
+/* ══ Contas a Pagar / Receber (v2) ══ */
+.cpr-wrap { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width: 1100px) { .cpr-wrap { grid-template-columns:1fr; } }
+.cpr-panel { background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:18px 18px 16px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.cpr-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.cpr-head-l { display:flex; align-items:center; gap:10px; }
+.cpr-ico { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cpr-ico svg { width:18px; height:18px; }
+.cpr-panel.pagar   .cpr-ico { background:#fef2f2; color:#dc2626; }
+.cpr-panel.receber .cpr-ico { background:#f0fdf4; color:#16a34a; }
+.cpr-titulo { font-size:14px; font-weight:800; color:#1c1917; letter-spacing:-.1px; }
+.cpr-sub { font-size:11px; color:#a8a29e; margin-top:1px; }
+.cpr-per { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#78716c; background:#f5f5f4; padding:4px 9px; border-radius:20px; white-space:nowrap; }
+.cpr-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:2px 2px 0; border-radius:10px; cursor:pointer; }
+.cpr-hero:hover .cpr-hero-val { color:var(--accent); }
+.cpr-hero-rot { font-size:10.5px; font-weight:700; color:#78716c; text-transform:uppercase; letter-spacing:.5px; }
+.cpr-hero-val { font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:#1c1917; letter-spacing:-.6px; line-height:1.15; white-space:nowrap; transition:color .15s; }
+.cpr-qtd { text-align:right; cursor:pointer; padding:6px 10px; border-radius:10px; background:#faf9f7; border:1px solid #f0eeeb; transition:.15s; }
+.cpr-qtd:hover { border-color:var(--accent); }
+.cpr-qtd b { display:block; font-family:'Sora',sans-serif; font-size:17px; font-weight:800; color:#1c1917; line-height:1.1; }
+.cpr-qtd span { font-size:10px; color:#78716c; font-weight:600; }
+.cpr-bar-top { display:flex; justify-content:space-between; font-size:11px; color:#57534e; font-weight:600; margin-bottom:6px; }
+.cpr-bar-top b { font-family:'DM Mono',monospace; }
+.cpr-bar { height:10px; border-radius:6px; background:#f5f5f4; overflow:hidden; display:flex; }
+.cpr-bar i { display:block; height:100%; transition:width .8s cubic-bezier(.22,1,.36,1); }
+.cpr-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+@media (max-width: 560px) { .cpr-tiles { grid-template-columns:1fr; } }
+.cpr-tile { border:1px solid #f0eeeb; background:#fcfbfa; border-radius:12px; padding:11px 12px; cursor:pointer; transition:.15s; min-width:0; position:relative; }
+.cpr-tile:hover { background:#fff; border-color:#d6d3d1; box-shadow:0 4px 14px rgba(28,25,23,.06); }
+.cpr-tile-rot { display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; color:#57534e; }
+.cpr-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.cpr-tile-val { font-family:'DM Mono',monospace; font-size:16px; font-weight:800; color:#1c1917; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cpr-tile-nota { font-size:10px; color:#a8a29e; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cpr-tile-nota.alerta { color:#dc2626; font-weight:700; }
 
 /* ── GESTÃO DE USUÁRIOS ── */
 .user-card {
@@ -2032,7 +2106,13 @@ tr.cob-dia-vazio > td {
       <div id="backup-kpis" class="grid4" style="margin:20px 0;"></div>
 
       <div class="card">
-        <div class="card-title">Backup automático — periodicidade</div>
+        <div class="card-title">Backup automático — pasta e periodicidade</div>
+        <div class="form-group" style="margin-bottom:14px"><label>Pasta de destino (neste computador)</label>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="backup-pasta-info"></span>
+            <button class="btn btn-secondary btn-sm" onclick="escolherPastaBackup()">📁 Escolher pasta</button>
+          </div>
+        </div>
         <div class="grid3">
           <div class="form-group"><label>Periodicidade</label>
             <select id="backup-periodo" onchange="atualizarCamposBackup()">
@@ -2072,7 +2152,8 @@ tr.cob-dia-vazio > td {
         <div class="card-title" style="color:#92400e">Como funciona</div>
         <ul style="font-size:12.5px;color:#57534e;line-height:1.7;padding-left:18px">
           <li>O backup inclui todas as tabelas: lançamentos, clientes, fornecedores, bancos, DRE/DFC, empresas, usuários e as configurações (custos fixos, cobrança, metas, auditoria etc.).</li>
-          <li>O arquivo é baixado no computador do <b>administrador</b> que estiver com o sistema aberto, na pasta de downloads do navegador.</li>
+          <li>O arquivo é gravado no computador do <b>administrador</b> que estiver com o sistema aberto: na <b>pasta escolhida</b> (Chrome/Edge) ou, se nenhuma pasta for escolhida, na pasta de Downloads do navegador. A pasta vale para este computador.</li>
+          <li>Ao escolher a pasta, marque no Chrome/Edge <b>"Permitir em todas as visitas"</b> para o backup automático gravar sem perguntar.</li>
           <li>O sistema confere o agendamento ao entrar e a cada 30 minutos. Se ninguém abrir o sistema na data marcada, o backup é feito no próximo acesso de um administrador.</li>
           <li>Guarde os arquivos fora do computador (pendrive, Google Drive, e-mail) — se o computador quebrar, a cópia continua segura.</li>
         </ul>
@@ -2434,7 +2515,7 @@ tr.cob-dia-vazio > td {
     <!-- ══ DFC DEMONSTRATIVO ══ -->
     <div class="page" id="page-dfc-demonstrativo">
       <div class="page-title">Demonstrativo de Fluxo de Caixa <span class="empresa-tag"></span></div>
-      <div class="page-sub">Visão mensal com acumulado do ano</div>
+      <div class="page-sub">Realizado: somente o que foi pago e recebido até hoje, pela data do pagamento/recebimento</div>
 
       <!-- Filtro Ano -->
       <div class="card" style="padding:14px 20px;margin-bottom:16px;">
@@ -2447,18 +2528,10 @@ tr.cob-dia-vazio > td {
             <input type="checkbox" id="dfc-incluir-pagar" checked onchange="renderDfc()" />
             Incluir Contas a Pagar
           </label>
-          <div style="display:flex;align-items:center;gap:4px;background:#faf9f7;border-radius:8px;padding:3px;">
-            <button id="btn-dfc-todos" onclick="setDfcFiltro('todos')" style="padding:5px 12px;font-size:12px;font-weight:600;border:none;border-radius:6px;cursor:pointer;background:#ea580c;color:#fff;">Todos</button>
-            <button id="btn-dfc-apagar" onclick="setDfcFiltro('apagar')" style="padding:5px 12px;font-size:12px;font-weight:600;border:none;border-radius:6px;cursor:pointer;background:transparent;color:#57534e;">Contas a Pagar</button>
-          </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
             <input type="checkbox" id="dfc-incluir-receber" checked onchange="renderDfc()" />
             Incluir Contas a Receber
           </label>
-          <div style="display:flex;align-items:center;gap:4px;background:#faf9f7;border-radius:8px;padding:3px;">
-            <button id="btn-dfc-rec-todos" onclick="setDfcFiltroRec('todos')" style="padding:5px 12px;font-size:12px;font-weight:600;border:none;border-radius:6px;cursor:pointer;background:#ea580c;color:#fff;">Todos</button>
-            <button id="btn-dfc-rec-aberto" onclick="setDfcFiltroRec('aberto')" style="padding:5px 12px;font-size:12px;font-weight:600;border:none;border-radius:6px;cursor:pointer;background:transparent;color:#57534e;">Contas a Receber</button>
-          </div>
         </div>
       </div>
 
@@ -2469,13 +2542,6 @@ tr.cob-dia-vazio > td {
         </div>
       </div>
 
-      <!-- Gráfico DFC -->
-      <div class="card">
-        <div class="card-title">Evolução Mensal</div>
-        <div style="position:relative;height:320px;">
-          <canvas id="chart-dfc"></canvas>
-        </div>
-      </div>
     </div>
 
     <!-- ══ DRE GRUPOS ══ -->
@@ -2787,9 +2853,6 @@ tr.cob-dia-vazio > td {
       <div class="page-title">Dashboard <span class="empresa-tag"></span></div>
       <div class="page-sub">Indicadores e análise de desempenho</div>
 
-      <!-- Frase do dia — troca automaticamente a cada dia -->
-      <div id="frase-do-dia" class="frase-dia"></div>
-
       <!-- Filtros dos KPIs -->
       <div class="card" style="padding:14px 20px;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
@@ -2813,6 +2876,27 @@ tr.cob-dia-vazio > td {
           <button class="btn btn-secondary" style="padding:6px 14px;font-size:12px;" onclick="limparFiltrosKpi()">Limpar</button>
         </div>
       </div>
+
+      <!-- Medidores de Metas do DRE (Venda, CPV, Margem, Lucro) — no topo -->
+      <div class="mg-painel">
+        <div class="mg-painel-head">
+          <div>
+            <div class="mg-painel-tit">🎯 Metas do Mês</div>
+            <div class="mg-painel-sub" id="metas-gauge-periodo"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div class="mg-legenda"><span><i style="background:#86efac"></i>Na meta</span><span><i style="background:#fcd34d"></i>Atenção</span><span><i style="background:#fca5a5"></i>Fora da meta</span></div>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:12px;" onclick="abrirModalMetasDre()">⚙️ Definir Metas</button>
+          </div>
+        </div>
+        <div id="dash-metas-gauges" class="mg-grid"></div>
+      </div>
+
+      <!-- KPIs r&#225;pidos (Contas a Pagar / Contas a Receber) — abaixo dos velocímetros -->
+      <div class="grid4" id="dash-kpis-top" style="margin-bottom:20px;"></div>
+
+      <!-- Frase do dia — troca automaticamente a cada dia -->
+      <div id="frase-do-dia" class="frase-dia"></div>
 
       <!-- ══ PAINEL EXECUTIVO ══ -->
       <div id="exec-painel">
@@ -2839,17 +2923,6 @@ tr.cob-dia-vazio > td {
         </div>
       </div>
 
-      <!-- Medidores de Metas do DRE (Venda, CPV, Margem, Lucro) -->
-      <div class="card" style="margin-bottom:16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-          <div class="card-title" style="margin:0;">🎯 Metas do Mês <span id="metas-gauge-periodo" style="font-weight:400;color:#a8a29e;font-size:12px;"></span></div>
-          <button class="btn btn-secondary" style="padding:6px 14px;font-size:12px;" onclick="abrirModalMetasDre()">⚙️ Definir Metas</button>
-        </div>
-        <div id="dash-metas-gauges" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;"></div>
-      </div>
-
-      <!-- KPIs r&#225;pidos (Contas a Pagar / Contas a Receber) -->
-      <div class="grid4" id="dash-kpis-top" style="margin-bottom:20px;"></div>
 
       <!-- Filtro de ano/mês dos gráficos -->
       <div class="card" style="padding:16px 24px;">
@@ -7291,6 +7364,7 @@ async function confirmarPago() {
   const banco = document.getElementById('modal-pago-banco').value;
   const tipoPag = document.getElementById('modal-pago-tipo-pag').value;
   if(!dtpago) { alert('Informe a data do pagamento.'); return; }
+  if (dataFuturaBloqueada(dtpago, 'Data do Pagamento', 'modal-pago-data')) return;
   if(!banco) { alert('Selecione o banco/conta de onde o valor foi pago.'); return; }
   const l = db.lancamentos.find(x=>x.id===id);
   if(!l) return;
@@ -7365,6 +7439,7 @@ async function confirmarMarcarPagoMassa() {
   const dataAte = document.getElementById('mp-data-ate').value;
   const banco = document.getElementById('mp-banco').value;
   if (!dataDe || !dataAte) { alert('Informe o período de vencimento (de/até).'); return; }
+  if (dataAte > _hojeLocal()) { alert('❌ A data "Até" não pode ser depois de hoje.\n\nCada parcela recebe como data de pagamento o próprio vencimento, e não é permitido lançar pagamento com data futura.'); const el = document.getElementById('mp-data-ate'); if (el) el.focus(); return; }
   if (dataDe > dataAte) { alert('A data "De" não pode ser depois da data "Até".'); return; }
   if (!banco) { alert('Selecione o banco/conta.'); return; }
 
@@ -7462,6 +7537,7 @@ async function confirmarMarcarRecebidoMassa() {
   const dataAte = document.getElementById('mr-data-ate').value;
   const banco = document.getElementById('mr-banco').value;
   if (!dataDe || !dataAte) { alert('Informe o período de vencimento (de/até).'); return; }
+  if (dataAte > _hojeLocal()) { alert('❌ A data "Até" não pode ser depois de hoje.\n\nCada parcela recebe como data de recebimento o próprio vencimento, e não é permitido lançar recebimento com data futura.'); const el = document.getElementById('mr-data-ate'); if (el) el.focus(); return; }
   if (dataDe > dataAte) { alert('A data "De" não pode ser depois da data "Até".'); return; }
   if (!banco) { alert('Selecione o banco/conta.'); return; }
 
@@ -7715,6 +7791,103 @@ function baixarBackupLocal(nomeArquivo, jsonString) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ── Pasta de destino do backup (File System Access API) ──────────────
+// A pasta escolhida fica guardada NESTE computador/navegador (IndexedDB).
+// Funciona no Chrome e no Edge. Nos outros navegadores o arquivo continua
+// indo para a pasta de Downloads.
+const _BKP_IDB = 'cap-backup-pasta';
+function _bkpIdb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(_BKP_IDB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function _bkpIdbGet() {
+  try {
+    const dbh = await _bkpIdb();
+    return await new Promise(res => {
+      const q = dbh.transaction('h').objectStore('h').get('pasta');
+      q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+    });
+  } catch(e) { return null; }
+}
+async function _bkpIdbSet(v) {
+  const dbh = await _bkpIdb();
+  await new Promise((res, rej) => {
+    const tx = dbh.transaction('h', 'readwrite');
+    if (v) tx.objectStore('h').put(v, 'pasta'); else tx.objectStore('h').delete('pasta');
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+function backupPastaSuportada() { return typeof window.showDirectoryPicker === 'function'; }
+
+async function escolherPastaBackup() {
+  if (!backupPastaSuportada()) { alert('Este navegador não permite escolher pasta. Use o Google Chrome ou o Microsoft Edge.\nNeste navegador o backup vai para a pasta de Downloads.'); return; }
+  try {
+    const h = await window.showDirectoryPicker({ id: 'cap-backup', mode: 'readwrite' });
+    await _bkpIdbSet(h);
+    await renderPastaBackup();
+    _avisoBackup('📁 Pasta de backup definida: ' + h.name);
+  } catch(e) {
+    if (e && e.name === 'AbortError') return;
+    console.error(e); alert('❌ Não foi possível usar esta pasta. Escolha outra (ex.: Documentos\\Backup).');
+  }
+}
+async function removerPastaBackup() {
+  if (!confirm('Voltar a salvar o backup na pasta de Downloads do navegador?')) return;
+  await _bkpIdbSet(null);
+  await renderPastaBackup();
+}
+// Pede (ou confirma) a permissão de gravar na pasta. Só pode PEDIR com clique do usuário.
+async function _bkpPermissao(h, podePedir) {
+  if (!h || !h.queryPermission) return false;
+  let st = await h.queryPermission({ mode: 'readwrite' });
+  if (st === 'granted') return true;
+  if (podePedir && h.requestPermission) {
+    try { st = await h.requestPermission({ mode: 'readwrite' }); } catch(e) { return false; }
+  }
+  return st === 'granted';
+}
+async function autorizarPastaBackup() {
+  const h = await _bkpIdbGet();
+  if (!h) { escolherPastaBackup(); return; }
+  const ok = await _bkpPermissao(h, true);
+  await renderPastaBackup();
+  if (!ok) alert('A permissão não foi concedida. Escolha a pasta novamente.');
+}
+async function renderPastaBackup() {
+  const el = document.getElementById('backup-pasta-info');
+  if (!el) return;
+  if (!backupPastaSuportada()) {
+    el.innerHTML = '<span class="badge badge-gray">Downloads do navegador</span> <span style="font-size:12px;color:#a8a29e">Escolher pasta só funciona no Chrome ou Edge.</span>';
+    return;
+  }
+  const h = await _bkpIdbGet();
+  if (!h) { el.innerHTML = '<span class="badge badge-gray">📥 Downloads do navegador</span> <span style="font-size:12px;color:#a8a29e">Nenhuma pasta escolhida neste computador.</span>'; return; }
+  const ok = await _bkpPermissao(h, false);
+  el.innerHTML = `<span class="badge badge-blue">📁 ${esc(h.name)}</span> ` + (ok
+    ? '<span class="badge badge-green">Autorizada</span>'
+    : '<span class="badge badge-red">Precisa autorizar</span> <button class="btn btn-secondary btn-sm" onclick="autorizarPastaBackup()">Autorizar</button>')
+    + ' <button class="btn btn-secondary btn-sm" onclick="removerPastaBackup()">Usar Downloads</button>';
+}
+// Grava na pasta escolhida; se não der, baixa em Downloads. Retorna o destino usado.
+async function salvarBackupNoDestino(nomeArquivo, jsonString) {
+  try {
+    const h = backupPastaSuportada() ? await _bkpIdbGet() : null;
+    if (h && await _bkpPermissao(h, false)) {
+      const fh = await h.getFileHandle(nomeArquivo, { create: true });
+      const w = await fh.createWritable();
+      await w.write(jsonString); await w.close();
+      return 'pasta: ' + h.name;
+    }
+    if (h) _avisoBackup('⚠️ Sem permissão na pasta "' + h.name + '" — backup salvo em Downloads. Abra Backup e clique em Autorizar.', true);
+  } catch(e) { console.error('[BACKUP] Falha ao gravar na pasta:', e); }
+  baixarBackupLocal(nomeArquivo, jsonString);
+  return 'downloads';
+}
+
 // Gera o backup completo agora. origem: 'manual' ou 'automatico'.
 async function gerarBackupCompleto(origem) {
   origem = origem || 'manual';
@@ -7741,21 +7914,21 @@ async function gerarBackupCompleto(origem) {
   };
   const jsonString = JSON.stringify(conteudo, null, 2);
   const nomeArquivo = `backup-cap-${dataStr}-${hora}.json`;
-  baixarBackupLocal(nomeArquivo, jsonString);
+  const destino = await salvarBackupNoDestino(nomeArquivo, jsonString);
 
   // Registra no histórico (relê a configuração para não sobrescrever mudanças de outro admin)
   await carregarBackupCfg();
   const registro = {
     data: dataStr, ts: agora.toISOString(), arquivo: nomeArquivo, origem,
     usuario: conteudo.geradoPor, registros: totalRegistros,
-    tamanhoKB: Math.round(jsonString.length / 1024), falhas
+    tamanhoKB: Math.round(jsonString.length / 1024), falhas, destino
   };
   backupCfg.ultimo = registro;
   backupCfg.historico = [registro].concat(backupCfg.historico || []).slice(0, 30);
   await salvarBackupCfg();
 
   console.log(`[BACKUP] Concluído: ${nomeArquivo} (${totalRegistros} registros)${algumaFalha ? ' | Atenção: tabelas com falha: ' + falhas.join(', ') : ''}.`);
-  return { nomeArquivo, algumaFalha, falhas, totalRegistros };
+  return { nomeArquivo, algumaFalha, falhas, totalRegistros, destino };
 }
 
 // Confere se o backup agendado está pendente e, se estiver, faz agora.
@@ -7768,8 +7941,8 @@ async function verificarBackupAutomatico() {
     _backupRodando = true;
     const r = await gerarBackupCompleto('automatico');
     _avisoBackup(r.algumaFalha
-      ? `⚠️ Backup automático baixado com falha em: ${r.falhas.join(', ')}`
-      : `✅ Backup automático baixado: ${r.nomeArquivo}`, r.algumaFalha);
+      ? `⚠️ Backup automático salvo com falha em: ${r.falhas.join(', ')}`
+      : `✅ Backup automático salvo (${r.destino === 'downloads' ? 'Downloads' : r.destino.replace('pasta: ','pasta ')}): ${r.nomeArquivo}`, r.algumaFalha);
     if (paginaVisivel('backup')) renderBackupPage();
   } catch(e) {
     console.error('[BACKUP] Erro no backup automático:', e);
@@ -7820,6 +7993,7 @@ async function renderBackupPage() {
     tb.innerHTML = '<tr><td colspan="6" class="empty-state" style="color:#b91c1c">Não foi possível ler a configuração de backup. Verifique a conexão.</td></tr>';
     return;
   }
+  renderPastaBackup();
   document.getElementById('backup-periodo').value = backupCfg.periodicidade;
   document.getElementById('backup-dia-semana').value = String(backupCfg.diaSemana);
   document.getElementById('backup-dia-mes').value = backupCfg.diaMes;
@@ -7847,7 +8021,7 @@ async function renderBackupPage() {
     <td style="font-family:DM Mono,monospace;font-size:12px;white-space:nowrap">${fmtTs(h.ts)}</td>
     <td><span class="badge ${h.origem === 'automatico' ? 'badge-blue' : 'badge-gray'}">${h.origem === 'automatico' ? 'Automático' : 'Manual'}</span></td>
     <td>${esc(h.usuario || '—')}</td>
-    <td style="font-family:DM Mono,monospace;font-size:12px">${esc(h.arquivo || '—')}</td>
+    <td style="font-family:DM Mono,monospace;font-size:12px">${esc(h.arquivo || '—')}${h.destino ? `<div style="font-family:inherit;font-size:10.5px;color:#a8a29e">${h.destino === 'downloads' ? 'Downloads' : esc(h.destino)}</div>` : ''}</td>
     <td style="text-align:right">${h.registros != null ? h.registros.toLocaleString('pt-BR') : '—'}${h.tamanhoKB != null ? ` <span style="color:#a8a29e;font-size:11px">· ${h.tamanhoKB.toLocaleString('pt-BR')} KB</span>` : ''}</td>
     <td>${(h.falhas && h.falhas.length) ? `<span class="badge badge-red" title="${esc(h.falhas.join(', '))}">⚠ ${h.falhas.length} tabela(s) com falha</span>` : '<span class="badge badge-green">Completo</span>'}</td>
   </tr>`).join('');
@@ -7879,11 +8053,13 @@ async function fazerBackupAgora() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Gerando backup...'; }
   _backupRodando = true;
   try {
+    // Confirma a permissão da pasta enquanto ainda é um clique do usuário
+    if (backupPastaSuportada()) { const h = await _bkpIdbGet(); if (h) await _bkpPermissao(h, true); }
     const r = await gerarBackupCompleto('manual');
     await renderBackupPage();
     alert(r.algumaFalha
       ? `⚠️ Backup baixado, mas estas tabelas não puderam ser lidas: ${r.falhas.join(', ')}.\n\nTente novamente.`
-      : `✅ Backup completo baixado: ${r.nomeArquivo}\n${r.totalRegistros.toLocaleString('pt-BR')} registros.\n\nGuarde o arquivo em local seguro (pendrive, Google Drive etc.).`);
+      : `✅ Backup completo salvo em ${r.destino === 'downloads' ? 'Downloads' : r.destino.replace('pasta: ','pasta ')}: ${r.nomeArquivo}\n${r.totalRegistros.toLocaleString('pt-BR')} registros.\n\nGuarde o arquivo em local seguro (pendrive, Google Drive etc.).`);
   } catch(e) {
     console.error(e);
     alert('❌ Erro ao gerar o backup. Verifique a conexão e tente novamente.');
@@ -8580,28 +8756,81 @@ function renderDashboard() {
     'faltareceber': { titulo:'📌 Falta a Receber/Recebido', sub:relPeriodo, modo:'receber', tipo:'parc', itens:parcelasRecFiltradas },
   };
 
+  // ── Painéis Contas a Pagar / Contas a Receber (v2) ──
+  const _hojeISO = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
+  const _vencidoPag = _pfPag.filter(p => !p.isPago && p.venc && p.venc < _hojeISO);
+  const _vencidoRec = parcelasRecFiltradas.filter(p => !p.isRecebido && p.venc && p.venc < _hojeISO);
+  const totVencPag = _vencidoPag.reduce((s,p)=>s+p.valParc,0);
+  const totVencRec = _vencidoRec.reduce((s,p)=>s+p.valParc,0);
+  const periodoChip = (kpiAno || kpiMes) ? (kpiMes ? meses[parseInt(kpiMes)] + ' ' + (kpiAno||'') : kpiAno) : 'Todo período';
+  const _icoPagar   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+  const _icoReceber = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
+  const painelCPR = (o) => {
+    const base = o.aberto + o.quitado;
+    const pq = base > 0 ? (o.quitado / base) * 100 : 0;
+    const pa = base > 0 ? 100 - pq : 0;
+    return `
+    <div class="cpr-panel ${o.tipo}">
+      <div class="cpr-head">
+        <div class="cpr-head-l">
+          <div class="cpr-ico">${o.icone}</div>
+          <div><div class="cpr-titulo">${o.titulo}</div><div class="cpr-sub">${o.sub}</div></div>
+        </div>
+        <span class="cpr-per">${periodoChip}</span>
+      </div>
+      <div class="cpr-hero">
+        <div onclick="abrirRelatorioKPI('${o.relTotal}')" title="Clique para ver os lançamentos" style="min-width:0">
+          <div class="cpr-hero-rot">${o.rotTotal}</div>
+          <div class="cpr-hero-val">${fmtBRL(o.total)}</div>
+        </div>
+        <div class="cpr-qtd" onclick="abrirRelatorioKPI('${o.relQtd}')" title="Clique para ver os lançamentos">
+          <b>${o.qtd}</b><span>${o.rotQtd}</span>
+        </div>
+      </div>
+      <div>
+        <div class="cpr-bar-top">
+          <span>${o.rotQuitado}: <b style="color:${o.corQuitado}">${base>0?Math.round(pq):0}%</b></span>
+          <span>${o.rotAberto}: <b style="color:${o.corAberto}">${base>0?Math.round(pa):0}%</b></span>
+        </div>
+        <div class="cpr-bar" title="${o.rotQuitado} ${fmtBRL(o.quitado)} · ${o.rotAberto} ${fmtBRL(o.aberto)}">
+          <i style="width:${pq.toFixed(2)}%;background:${o.corQuitado}"></i>
+          <i style="width:${pa.toFixed(2)}%;background:${o.corAberto};opacity:.85"></i>
+        </div>
+      </div>
+      <div class="cpr-tiles">
+        <div class="cpr-tile" onclick="abrirRelatorioKPI('${o.relAberto}')" title="Clique para ver os lançamentos">
+          <div class="cpr-tile-rot"><span class="cpr-dot" style="background:${o.corAberto}"></span>${o.rotAberto}</div>
+          <div class="cpr-tile-val" style="color:${o.corAberto}">${fmtBRL(o.aberto)}</div>
+          <div class="cpr-tile-nota${o.vencido>0?' alerta':''}">${o.vencido>0 ? '⚠ '+fmtBRL(o.vencido)+' vencido' : 'Nada vencido'}</div>
+        </div>
+        <div class="cpr-tile" onclick="abrirRelatorioKPI('${o.relQuitado}')" title="Clique para ver os lançamentos">
+          <div class="cpr-tile-rot"><span class="cpr-dot" style="background:${o.corQuitado}"></span>${o.rotQuitado}</div>
+          <div class="cpr-tile-val" style="color:${o.corQuitado}">${fmtBRL(o.quitado)}</div>
+          <div class="cpr-tile-nota">Por vencimento</div>
+        </div>
+        <div class="cpr-tile" onclick="abrirRelatorioKPI('${o.relSoma}')" title="Clique para ver os lançamentos">
+          <div class="cpr-tile-rot"><span class="cpr-dot" style="background:#7e22ce"></span>${o.rotSoma}</div>
+          <div class="cpr-tile-val" style="color:#7e22ce">${fmtBRL(base)}</div>
+          <div class="cpr-tile-nota">${o.rotAberto} + ${o.rotQuitado}</div>
+        </div>
+      </div>
+    </div>`;
+  };
+
   document.getElementById('dash-kpis-top').innerHTML = `
-    <div class="card" style="grid-column:1/-1;padding:14px 16px;">
-      <div class="kpi-section-title pagar">📦 Contas a Pagar</div>
-      <div class="kpi-cards-grid">
-        ${kpiCard({ cor:'azul', icone:'🧾', valor:lancFiltrados.length, label:'Total de Compras', rel:'compras' })}
-        ${kpiCard({ cor:'azul', icone:'💵', valor:fmtBRL(totalComprado), valCor:'#ea580c', label:'Total Comprado', rel:'comprado' })}
-        ${kpiCard({ cor:'vermelho', icone:'⏳', valor:fmtBRL(totalAPagar), valCor:'#dc2626', label:'A Pagar', rel:'apagar' })}
-        ${kpiCard({ cor:'verde', icone:'✅', valor:fmtBRL(totalPago), valCor:'#16a34a', label:'Pago', rel:'pago' })}
-        ${kpiCard({ cor:'roxo', icone:'📌', valor:fmtBRL(totalAPagar + totalPago), valCor:'#7e22ce', label:'Falta a Pagar/Pago', rel:'faltapagar' })}
-      </div>
-      ${legendaFaltaPagar}
-    </div>
-    <div class="card" style="grid-column:1/-1;padding:14px 16px;">
-      <div class="kpi-section-title receber">💰 Contas a Receber</div>
-      <div class="kpi-cards-grid">
-        ${kpiCard({ cor:'azul', icone:'🧾', valor:lancRecFiltrados.length, label:'Total de Vendas', rel:'vendas' })}
-        ${kpiCard({ cor:'azul', icone:'💵', valor:fmtBRL(totalVendido), valCor:'#ea580c', label:'Total Vendido', rel:'vendido' })}
-        ${kpiCard({ cor:'laranja', icone:'⏳', valor:fmtBRL(totalAReceber), valCor:'#d97706', label:'A Receber', rel:'areceber' })}
-        ${kpiCard({ cor:'verde', icone:'✅', valor:fmtBRL(totalRecebido), valCor:'#16a34a', label:'Recebido', rel:'recebido' })}
-        ${kpiCard({ cor:'roxo', icone:'📌', valor:fmtBRL(totalAReceber + totalRecebido), valCor:'#7e22ce', label:'Falta a Receber/Recebido', rel:'faltareceber' })}
-      </div>
-      ${legendaFaltaReceber}
+    <div class="cpr-wrap">
+      ${painelCPR({ tipo:'pagar', icone:_icoPagar, titulo:'Contas a Pagar', sub:'Compras e despesas do período',
+        rotTotal:'Total Comprado', total:totalComprado, relTotal:'comprado',
+        qtd:lancFiltrados.length, rotQtd: lancFiltrados.length===1?'compra':'compras', relQtd:'compras',
+        rotAberto:'A Pagar', aberto:totalAPagar, relAberto:'apagar', corAberto:'#dc2626', vencido:totVencPag,
+        rotQuitado:'Pago', quitado:totalPago, relQuitado:'pago', corQuitado:'#16a34a',
+        rotSoma:'Falta a Pagar/Pago', relSoma:'faltapagar' })}
+      ${painelCPR({ tipo:'receber', icone:_icoReceber, titulo:'Contas a Receber', sub:'Vendas e recebimentos do período',
+        rotTotal:'Total Vendido', total:totalVendido, relTotal:'vendido',
+        qtd:lancRecFiltrados.length, rotQtd: lancRecFiltrados.length===1?'venda':'vendas', relQtd:'vendas',
+        rotAberto:'A Receber', aberto:totalAReceber, relAberto:'areceber', corAberto:'#d97706', vencido:totVencRec,
+        rotQuitado:'Recebido', quitado:totalRecebido, relQuitado:'recebido', corQuitado:'#16a34a',
+        rotSoma:'Falta a Receber/Recebido', relSoma:'faltareceber' })}
     </div>`;
   document.getElementById('dash-kpis-bottom').innerHTML = `
     <div class="card" style="grid-column:1/-1;padding:14px 16px;">
@@ -8789,34 +9018,125 @@ function calcularDreParaMetas(ano) {
   return out;
 }
 
-// ── Velocímetro (SVG, semicírculo com ponteiro) ──
-// valFrac e metaFrac em 0..1 (posição na escala). cor = cor do arco de progresso.
-function speedometerSVG(valFrac, metaFrac, cor, centerText) {
-  const R = 80, cx = 100, cy = 100;
+// Barra de progresso (quitado x em aberto) do cabeçalho de Contas a Pagar/Receber
+function _dkProgresso(quitado, aberto, rotulo, cor) {
+  const tot = (quitado || 0) + (aberto || 0);
+  const pct = tot > 0 ? (quitado / tot) * 100 : 0;
+  return `<div class="dk-prog">
+    <div class="dk-prog-lbl"><span>${pct.toFixed(1).replace('.', ',')}% ${rotulo}</span><span>${fmtBRL(quitado)} de ${fmtBRL(tot)}</span></div>
+    <div class="dk-prog-bar"><div class="dk-prog-fill" style="width:${Math.min(100, pct).toFixed(1)}%;background:${cor}"></div></div>
+  </div>`;
+}
+
+// ── Velocímetro (SVG v2: arco com faixas de desempenho, marcador de meta e ponteiro animado) ──
+// valFrac e metaFrac em 0..1 (posição na escala). cor = cor do status.
+// modo: 'piso' (quanto maior, melhor) ou 'teto' (quanto menor, melhor) — define as faixas coloridas.
+function speedometerSVG(valFrac, metaFrac, cor, modo) {
+  const R = 74, cx = 100, cy = 98;
   const cl = x => Math.max(0, Math.min(1, x));
-  const ang = f => Math.PI * (1 - cl(f)); // 0 => 180° (esq), 1 => 0° (dir)
+  const ang = f => Math.PI * (1 - cl(f));
   const pt = (f, rr) => [cx + rr * Math.cos(ang(f)), cy - rr * Math.sin(ang(f))];
-  const bg = `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`;
-  const [ex, ey] = pt(valFrac, R);
-  const prog = `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
-  const [nx, ny] = pt(valFrac, R - 12);
-  const [mx1, my1] = pt(metaFrac, R + 3);
-  const [mx2, my2] = pt(metaFrac, R - 20);
-  const metaTick = (metaFrac >= 0 && metaFrac <= 1)
-    ? `<line x1="${mx1.toFixed(1)}" y1="${my1.toFixed(1)}" x2="${mx2.toFixed(1)}" y2="${my2.toFixed(1)}" stroke="#1f2937" stroke-width="2.5" stroke-dasharray="2 2"/>`
-    : '';
-  return `<svg viewBox="0 0 200 118" style="width:100%;max-width:210px;">
-    <path d="${bg}" fill="none" stroke="#f5f4f2" stroke-width="14" stroke-linecap="round"/>
-    <path d="${prog}" fill="none" stroke="${cor}" stroke-width="14" stroke-linecap="round"/>
-    ${metaTick}
-    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="${cx}" cy="${cy}" r="6" fill="#1f2937"/>
-    <text x="${cx}" y="86" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2937" font-family="Sora,sans-serif">${centerText}</text>
+  const arc = (f0, f1, rr) => {
+    const [x0,y0] = pt(f0, rr), [x1,y1] = pt(f1, rr);
+    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rr} ${rr} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  const m = cl(metaFrac);
+  // Faixas de desempenho (anel externo fino)
+  const zonas = modo === 'teto'
+    ? [[0, m, '#86efac'], [m, Math.min(1, m*1.1), '#fcd34d'], [Math.min(1, m*1.1), 1, '#fca5a5']]
+    : [[0, m*0.8, '#fca5a5'], [m*0.8, m, '#fcd34d'], [m, 1, '#86efac']];
+  const zonasSvg = zonas.filter(z => z[1] - z[0] > 0.001)
+    .map(z => `<path d="${arc(z[0], z[1], R + 11)}" fill="none" stroke="${z[2]}" stroke-width="3.5"/>`).join('');
+  // Marcas da escala
+  let ticks = '';
+  for (let k = 0; k <= 20; k++) {
+    const f = k / 20, maior = k % 5 === 0;
+    const [a1,b1] = pt(f, R - 11), [a2,b2] = pt(f, R - (maior ? 18 : 14));
+    ticks += `<line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" stroke="${maior?'#a8a29e':'#d6d3d1'}" stroke-width="${maior?1.4:1}"/>`;
+  }
+  // Marcador da meta (triângulo por fora do arco + traço)
+  const [t1x,t1y] = pt(m, R + 16), aM = ang(m);
+  const px = Math.cos(aM + Math.PI/2) * 4.5, py = -Math.sin(aM + Math.PI/2) * 4.5;
+  const [t2x,t2y] = pt(m, R + 23);
+  const [l1x,l1y] = pt(m, R + 7), [l2x,l2y] = pt(m, R - 7);
+  const metaMk = `<line x1="${l1x.toFixed(1)}" y1="${l1y.toFixed(1)}" x2="${l2x.toFixed(1)}" y2="${l2y.toFixed(1)}" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M ${t1x.toFixed(1)} ${t1y.toFixed(1)} L ${(t2x+px).toFixed(1)} ${(t2y+py).toFixed(1)} L ${(t2x-px).toFixed(1)} ${(t2y-py).toFixed(1)} Z" fill="#1c1917"/>`;
+  const progPct = (cl(valFrac) * 100).toFixed(2);
+  const rot = (cl(valFrac) * 180 - 90).toFixed(1);
+  return `<svg class="mg-svg" viewBox="0 -2 200 108" role="img">
+    ${zonasSvg}
+    <path d="${arc(0,1,R)}" fill="none" stroke="#f1efec" stroke-width="12" stroke-linecap="round"/>
+    <path class="mg-prog" d="${arc(0,1,R)}" pathLength="100" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="100 100" style="stroke-dashoffset:${(100 - progPct).toFixed(2)}"/>
+    ${ticks}
+    ${metaMk}
+    <g transform="translate(${cx},${cy})">
+      <g class="mg-needle" style="transform:rotate(${rot}deg)">
+        <path d="M -3.2 0 L 0 -${R - 8} L 3.2 0 Z" fill="#1c1917"/>
+      </g>
+      <circle r="7" fill="#1c1917"/><circle r="2.6" fill="#fff"/>
+    </g>
   </svg>`;
 }
 
-// Renderiza os 4 velocímetros conforme o filtro (kpi-ano / kpi-mes) do dashboard.
-// Venda = valor em R$. CPV, Margem e Lucro = percentual do DRE (sobre a Receita).
+// Medidor "apagado" para quando não há meta cadastrada
+function gaugeVazioSVG() {
+  const R = 74, cx = 100, cy = 98;
+  return `<svg class="mg-svg" viewBox="0 -2 200 108" role="img">
+    <path d="M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="#f1efec" stroke-width="12" stroke-linecap="round"/>
+    <path d="M ${cx-R-11} ${cy} A ${R+11} ${R+11} 0 0 1 ${cx+R+11} ${cy}" fill="none" stroke="#e7e5e4" stroke-width="2" stroke-dasharray="3 4"/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="#d6d3d1"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#fff"/>
+  </svg>`;
+}
+
+function fmtBRLCompacto(v) {
+  return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format(v||0);
+}
+const fmtPctBR = v => (isFinite(v) ? v : 0).toFixed(1).replace('.', ',') + '%';
+
+// Monta um card de medidor completo.
+// o = { titulo, modo:'piso'|'teto', real, meta, max, fmtCentro, fmtNum }
+function montarCardMeta(o) {
+  const temMeta = o.meta > 0;
+  let cor = '#e7e5e4', status = '';
+  if (temMeta) {
+    if (o.modo === 'piso') {
+      const p = o.meta ? (o.real / o.meta) * 100 : 0;
+      const cls = p >= 100 ? 'ok' : (p >= 80 ? 'warn' : 'bad');
+      cor = cls === 'ok' ? '#16a34a' : (cls === 'warn' ? '#d97706' : '#dc2626');
+      status = cls === 'ok'
+        ? `<span class="mg-status ok">✓ Meta atingida · ${Math.round(p)}%</span>`
+        : `<span class="mg-status ${cls}">${Math.round(p)}% da meta</span>`;
+    } else {
+      const exc = o.meta ? ((o.real - o.meta) / o.meta) * 100 : 0;
+      const cls = o.real <= o.meta ? 'ok' : (exc <= 10 ? 'warn' : 'bad');
+      cor = cls === 'ok' ? '#16a34a' : (cls === 'warn' ? '#d97706' : '#dc2626');
+      status = cls === 'ok'
+        ? `<span class="mg-status ok">✓ Dentro do teto</span>`
+        : `<span class="mg-status ${cls}">▲ ${Math.round(exc)}% acima do teto</span>`;
+    }
+  } else {
+    status = `<span class="mg-status vazio" onclick="abrirModalMetasDre()" title="Cadastrar meta">+ Definir meta</span>`;
+  }
+  const dica = o.modo === 'piso' ? 'Meta é piso: quanto maior, melhor' : 'Meta é teto: quanto menor, melhor';
+  const svg = temMeta ? speedometerSVG(o.real / o.max, o.meta / o.max, cor, o.modo) : gaugeVazioSVG();
+  return `<div class="mg-card" style="--mg-cor:${temMeta ? cor : '#e7e5e4'}">
+    <div class="mg-head">
+      <div class="mg-titulo">${o.titulo}</div>
+      <span class="mg-tipo" title="${dica}">${o.modo === 'piso' ? '↑ Piso' : '↓ Teto'}</span>
+    </div>
+    ${svg}
+    <div class="mg-valor" style="${temMeta ? '' : 'color:#a8a29e'}">${o.fmtCentro(o.real)}</div>
+    ${status}
+    <div class="mg-rodape">
+      <div class="mg-linha"><span class="mg-rot">Realizado</span><span class="mg-num" title="${o.fmtNum(o.real)}">${o.fmtNum(o.real)}</span></div>
+      <div class="mg-linha"><span class="mg-rot">Meta</span><span class="mg-num">${temMeta ? o.fmtNum(o.meta) : '—'}</span></div>
+    </div>
+  </div>`;
+}
+
+// Renderiza os 4 velocímetros (Venda, CPV, Margem, Lucro). Venda = valor em R$.
+// CPV, Margem e Lucro = percentual do DRE (sobre a Receita).
 function renderMetasGauges() {
   const wrap = document.getElementById('dash-metas-gauges');
   if (!wrap) return;
@@ -8825,10 +9145,11 @@ function renderMetasGauges() {
   const ano = parseInt(kpiAnoEl && kpiAnoEl.value) || new Date().getFullYear();
   const mes = kpiMesEl && kpiMesEl.value ? parseInt(kpiMesEl.value) : null;
   const perEl = document.getElementById('metas-gauge-periodo');
-  if (perEl) perEl.textContent = mes ? `— ${meses[mes]} ${ano}` : `— Ano ${ano} (acumulado)`;
+  if (perEl) perEl.textContent = mes ? `${meses[mes]} ${ano}` : `Ano ${ano} (acumulado)`;
 
   const real = calcularDreParaMetas(ano);
   const metasAno = dreMetas[ano] || {};
+  // metaDe: valor-alvo em R$ — no modo "ano acumulado" SOMA as metas mensais.
   const metaDe = (metric) => {
     if (mes) { const mm = metasAno[mes]; return mm ? (parseFloat(mm[metric]) || 0) : 0; }
     let s = 0; for (let m=1;m<=12;m++){ const mm = metasAno[m]; if (mm) s += parseFloat(mm[metric])||0; } return s;
@@ -8841,8 +9162,7 @@ function renderMetasGauges() {
   const lucroReal = realDe(real.lucro);
   const pctDe = (v) => vendaReal ? (v / vendaReal) * 100 : 0; // % sobre a receita
 
-  // metaMedia = para o modo "ano acumulado", metaDe soma; para % isso não faz
-  // sentido, então nesse caso usamos a média das metas mensais preenchidas.
+  // metaPctMedia: valor-alvo em % — no modo "ano acumulado" usa a média das metas mensais preenchidas.
   const metaPctMedia = (metric) => {
     if (mes) { const mm = metasAno[mes]; return mm ? (parseFloat(mm[metric])||0) : 0; }
     let s=0, n=0; for (let m=1;m<=12;m++){ const mm=metasAno[m]; if (mm && mm[metric]!=null && mm[metric]!=='') { s+=parseFloat(mm[metric])||0; n++; } }
@@ -8850,71 +9170,27 @@ function renderMetasGauges() {
   };
 
   const cards = [];
+  const emR$  = { fmtCentro: v => fmtBRLCompacto(v), fmtNum: v => fmtBRL(v) };
+  const emPct = { fmtCentro: fmtPctBR, fmtNum: fmtPctBR };
 
-  // 1) VENDA — R$
-  {
-    const meta = metaDe('venda');
-    const cor = meta>0 ? (vendaReal>=meta ? '#16a34a' : '#d97706') : '#d6d3d1';
-    const max = Math.max(meta*1.25, vendaReal*1.1, 1);
-    const pctMeta = meta>0 ? (vendaReal/meta*100) : 0;
-    const centro = meta>0 ? `${Math.round(pctMeta)}%` : '—';
-    cards.push(cardGauge('Venda',
-      meta>0 ? speedometerSVG(vendaReal/max, meta/max, cor, centro) : gaugeVazio(),
-      fmtBRL(vendaReal), meta>0?('meta: '+fmtBRL(meta)):'meta: <span style="color:#d6d3d1">sem meta</span>',
-      'meta é piso (quanto maior, melhor)'));
-  }
-  // 2) CPV — % (menor é melhor; meta é teto)
-  {
-    const rpct = pctDe(cpvReal);
-    const meta = metaPctMedia('cpv');
-    const cor = meta>0 ? (rpct<=meta ? '#16a34a' : '#dc2626') : '#d6d3d1';
-    const max = Math.max(meta*1.6, rpct*1.15, 100);
-    cards.push(cardGauge('CPV (%)',
-      meta>0 ? speedometerSVG(rpct/max, meta/max, cor, rpct.toFixed(1)+'%') : gaugeVazioPct(rpct),
-      rpct.toFixed(1)+'%', meta>0?('meta: '+meta.toFixed(1)+'%'):'meta: <span style="color:#d6d3d1">sem meta</span>',
-      'meta é teto (quanto menor, melhor)'));
-  }
-  // 3) MARGEM DE CONTRIBUIÇÃO — %
-  {
-    const rpct = pctDe(mcReal);
-    const meta = metaPctMedia('mc');
-    const cor = meta>0 ? (rpct>=meta ? '#16a34a' : '#d97706') : '#d6d3d1';
-    const max = Math.max(meta*1.5, rpct*1.15, 100);
-    cards.push(cardGauge('Margem de Contribuição (%)',
-      meta>0 ? speedometerSVG(rpct/max, meta/max, cor, rpct.toFixed(1)+'%') : gaugeVazioPct(rpct),
-      rpct.toFixed(1)+'%', meta>0?('meta: '+meta.toFixed(1)+'%'):'meta: <span style="color:#d6d3d1">sem meta</span>',
-      'meta é piso (quanto maior, melhor)'));
-  }
-  // 4) LUCRO LÍQUIDO — %
-  {
-    const rpct = pctDe(lucroReal);
-    const meta = metaPctMedia('lucro');
-    const cor = meta>0 ? (rpct>=meta ? '#16a34a' : '#d97706') : '#d6d3d1';
-    const max = Math.max(meta*1.8, Math.abs(rpct)*1.2, 50);
-    cards.push(cardGauge('Lucro Líquido (%)',
-      meta>0 ? speedometerSVG(rpct/max, meta/max, cor, rpct.toFixed(1)+'%') : gaugeVazioPct(rpct),
-      rpct.toFixed(1)+'%', meta>0?('meta: '+meta.toFixed(1)+'%'):'meta: <span style="color:#d6d3d1">sem meta</span>',
-      'meta é piso (quanto maior, melhor)'));
-  }
+  // 1) VENDA — R$ (piso)
+  { const meta = metaDe('venda');
+    cards.push(montarCardMeta({ titulo:'Venda', modo:'piso', real:vendaReal, meta,
+      max:Math.max(meta*1.25, vendaReal*1.1, 1), ...emR$ })); }
+  // 2) CPV — % (teto)
+  { const r = pctDe(cpvReal), meta = metaPctMedia('cpv');
+    cards.push(montarCardMeta({ titulo:'CPV', modo:'teto', real:r, meta,
+      max:Math.max(meta*1.6, r*1.15, 1), ...emPct })); }
+  // 3) MARGEM DE CONTRIBUIÇÃO — % (piso)
+  { const r = pctDe(mcReal), meta = metaPctMedia('mc');
+    cards.push(montarCardMeta({ titulo:'Margem de Contribuição', modo:'piso', real:r, meta,
+      max:Math.max(meta*1.5, r*1.15, 1), ...emPct })); }
+  // 4) LUCRO LÍQUIDO — % (piso)
+  { const r = pctDe(lucroReal), meta = metaPctMedia('lucro');
+    cards.push(montarCardMeta({ titulo:'Lucro Líquido', modo:'piso', real:r, meta,
+      max:Math.max(meta*1.8, Math.abs(r)*1.2, 1), ...emPct })); }
 
   wrap.innerHTML = cards.join('');
-}
-function cardGauge(titulo, svg, valorTxt, metaTxt, dica) {
-  return `<div style="background:#fff;border:1px solid #f5f4f2;border-radius:14px;padding:14px 12px;text-align:center;">
-    <div style="font-size:12px;font-weight:700;color:#57534e;margin-bottom:4px;min-height:30px;display:flex;align-items:center;justify-content:center;">${titulo}</div>
-    <div style="display:flex;justify-content:center;">${svg}</div>
-    <div style="margin-top:4px;font-family:'DM Mono',monospace;font-size:14px;font-weight:800;color:#1f2937;">${valorTxt}</div>
-    <div style="font-size:11px;color:#a8a29e;margin-top:2px;">${metaTxt}</div>
-    <div style="font-size:10px;color:#a8a29e;margin-top:3px;">${dica}</div>
-  </div>`;
-}
-function gaugeVazio() {
-  return `<div style="width:100%;max-width:210px;height:118px;display:flex;align-items:center;justify-content:center;color:#d6d3d1;font-size:12px;">Sem meta definida</div>`;
-}
-function gaugeVazioPct(rpct) {
-  return `<div style="width:100%;max-width:210px;height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#a8a29e;">
-    <div style="font-size:24px;font-weight:800;color:#1f2937;font-family:Sora,sans-serif;">${rpct.toFixed(1)}%</div>
-    <div style="font-size:11px;color:#d6d3d1;">sem meta definida</div></div>`;
 }
 
 // ── Modal de cadastro de metas ──
@@ -10605,6 +10881,7 @@ async function confirmarRecebido() {
   const banco=document.getElementById('modal-recebido-banco').value;
   const tipoPag=document.getElementById('modal-recebido-tipo-pag').value;
   if(!dtrecebido){ alert('Informe a data do recebimento.'); return; }
+  if (dataFuturaBloqueada(dtrecebido, 'Data do Recebimento', 'modal-recebido-data')) return;
   if(!banco){ alert('Selecione o banco/conta em que o valor foi recebido.'); return; }
   const l=db.lancreceber.find(x=>x.id===id); if(!l) return;
   const n = l.parcelas || 1;
@@ -11127,6 +11404,17 @@ function renderDfc() {
   // Grupo padrão para lançamentos sem categoria vinculada (mantém compatibilidade com dados antigos)
   const grupoPadraoReceita = grupos.find(g=>g.id==='receitas') || grupos.find(g=>g.tipo==='entrada') || grupos[0];
   const grupoPadraoCusto   = grupos.find(g=>g.id==='custos')   || grupos.find(g=>g.tipo==='saida') || grupos[0];
+  // Linhas de segurança: lançamento cuja categoria aponta para um grupo que não é
+  // Entrada/Saída (ou foi excluído) não some do DFC — entra aqui, para o saldo
+  // continuar batendo com os bancos.
+  grupos.push({ id: '__sg_ent', nome: '⚠ Entradas sem grupo válido no DFC', tipo: 'entrada', _sint: true },
+              { id: '__sg_sai', nome: '⚠ Saídas sem grupo válido no DFC',   tipo: 'saida',   _sint: true });
+
+  // DFC = REALIZADO: só entra o que foi efetivamente pago/recebido até hoje,
+  // pela data do pagamento/recebimento (nunca previsão nem data futura).
+  const hoje = _hojeLocal();
+  const anoHoje = parseInt(hoje.slice(0,4)), mesHoje = parseInt(hoje.slice(5,7));
+  const inicioAno = `${ano}-01-01`;
 
   // Montar dados por mês (1-12) e por grupo
   const dados = {}; // dados[mes][grupoId] = valor
@@ -11135,65 +11423,47 @@ function renderDfc() {
     dados[m] = {}; itens[m] = {};
     grupos.forEach(g => { dados[m][g.id] = 0; itens[m][g.id] = []; });
   }
-  // Guarda para o clique no número poder listar exatamente o que somou ali
   const _guardar = (m, gid, item) => { if (itens[m] && itens[m][gid]) itens[m][gid].push(item); };
+  const _grupoDaCat = (catId, padrao) => {
+    const catObj = catId ? db.dfc_cats.find(x => x.id === catId) : null;
+    return catObj ? catObj.grupo : (padrao && padrao.id);
+  };
 
-  // 1. Contas a Receber → Categoria do lançamento, senão do produto de venda, senão Receitas
+  // 1. Contas a Receber — parcelas recebidas, pela data do recebimento
   if (inclReceber) {
-    db.lancreceber.forEach(l => {
-      if (dfcFiltroRec === 'aberto' && l.recebido === 'sim') return;
-      const dtRef = l.dtprev || l.dtvenda;
-      if (!dtRef) return;
-      const parts = dtRef.split('-');
-      if (parseInt(parts[0]) !== ano) return;
-      const m = parseInt(parts[1]);
-      const valParc = (l.valor||0) / (l.parcelas||1);
-      const catLanc = l.cat_dre ? db.dfc_cats.find(x => x.id === l.cat_dre) : null;
-      const prodObj = db.prodvenda.find(x => x.id === l.prod);
-      const catProd = !catLanc && prodObj && prodObj.cat ? db.dfc_cats.find(x => x.id === prodObj.cat) : null;
-      const catObj  = catLanc || catProd;
-      const grupoId = catObj ? catObj.grupo : (grupoPadraoReceita && grupoPadraoReceita.id);
-      if (grupoId && dados[m][grupoId] !== undefined) {
-        dados[m][grupoId] += valParc;
-        _guardar(m, grupoId, { kind: 'rec', lancId: l.id, cliente: l.cliente, prod: l.prod,
-          valParc, venc: dtRef, nf: l.nf, banco: l.banco, tipo_pag: l.tipo_pag,
-          parcIdx: 1, totalParc: l.parcelas || 1, isRecebido: l.recebido === 'sim' });
+    getParcelasReceber(true).forEach(p => {
+      const dt = p.dtrecebido;
+      if (!dt || dt > hoje) return;
+      if (parseInt(dt.slice(0,4)) !== ano) return;
+      const m = parseInt(dt.slice(5,7));
+      let grupoId = _grupoDaCat(p.catId, grupoPadraoReceita);
+      if (!grupoId || dados[m][grupoId] === undefined) grupoId = '__sg_ent';
+      {
+        dados[m][grupoId] += (p.valParc || 0);
+        _guardar(m, grupoId, Object.assign({ kind: 'rec' }, p));
       }
     });
   }
 
-  // 2. Contas a Pagar → Categoria do lançamento, senão do produto, senão Custos
+  // 2. Contas a Pagar — parcelas pagas, pela data do pagamento
   if (inclPagar) {
-    db.lancamentos.forEach(l => {
-      if (dfcFiltroPago === 'apagar' && l.pago === 'sim') return;
-      const n = l.parcelas || 1;
-      const valParc = (l.valor || 0) / n;
-      const catLanc = l.cat_dre ? db.dfc_cats.find(x => x.id === l.cat_dre) : null;
-      const prodObj = db.produtos.find(x => x.id === l.prod);
-      const catProd = !catLanc && prodObj && prodObj.cat ? db.dfc_cats.find(x => x.id === prodObj.cat) : null;
-      const catObj  = catLanc || catProd;
-      const grupoId = catObj ? catObj.grupo : (grupoPadraoCusto && grupoPadraoCusto.id);
-      for (let i = 1; i <= n; i++) {
-        const venc = parcelaVencimento(l.dtprev, i, n) || l.dtcompra;
-        if (!venc) continue;
-        const parts = venc.split('-');
-        if (parseInt(parts[0]) !== ano) continue;
-        const m = parseInt(parts[1]);
-        if (grupoId && dados[m][grupoId] !== undefined) {
-          dados[m][grupoId] += valParc;
-          const pagos = _parseParcelas(l.parcela_datas).pagos;
-          _guardar(m, grupoId, { kind: 'des', lancId: l.id, forn: l.forn, prod: l.prod,
-            valParc, venc, nf: l.nf, banco: l.banco, tipo_pag: l.tipo_pag,
-            parcIdx: i, totalParc: n,
-            isPago: n > 1 ? (pagos[i-1] === true) : (l.pago === 'sim') });
-        }
+    getParcelas(true).forEach(p => {
+      const dt = p.dtpago;
+      if (!dt || dt > hoje) return;
+      if (parseInt(dt.slice(0,4)) !== ano) return;
+      const m = parseInt(dt.slice(5,7));
+      let grupoId = _grupoDaCat(p.catId, grupoPadraoCusto);
+      if (!grupoId || dados[m][grupoId] === undefined) grupoId = '__sg_sai';
+      {
+        dados[m][grupoId] += (p.valParc || 0);
+        _guardar(m, grupoId, Object.assign({ kind: 'des' }, p));
       }
     });
   }
 
-  // 3. Lançamentos extras DFC
+  // 3. Lançamentos extras DFC (somente até hoje)
   db.dfc_lans.forEach(l => {
-    if (!l.data) return;
+    if (!l.data || l.data > hoje) return;
     const parts = l.data.split('-');
     if (parseInt(parts[0]) !== ano) return;
     const m = parseInt(parts[1]);
@@ -11228,34 +11498,81 @@ function renderDfc() {
   let totalLiquido = 0;
   grupos.forEach(g => totalLiquido += g.tipo === 'entrada' ? totais[g.id] : -totais[g.id]);
 
+  // ── Geração de Caixa (saldo acumulado) ──
+  // Saldo dos bancos no início do ano (saldo inicial das contas + tudo o que
+  // foi recebido/pago nelas antes de 01/01, mesmo critério da tela Bancos)
+  // + resultado líquido acumulado mês a mês. Deve bater com o saldo dos bancos.
+  const bancoIds = new Set(db.bancos.map(b => b.id));
+  let saldoInicioAno = db.bancos.reduce((s, b) => s + (b.saldo_inicial || 0), 0);
+  getParcelasReceber(true).forEach(p => { if (bancoIds.has(p.banco) && p.dtrecebido && p.dtrecebido < inicioAno) saldoInicioAno += (p.valParc || 0); });
+  getParcelas(true).forEach(p => { if (bancoIds.has(p.banco) && p.dtpago && p.dtpago < inicioAno) saldoInicioAno -= (p.valParc || 0); });
+  (db.transferencias || []).forEach(t => {
+    if (!t.data || t.data >= inicioAno) return;
+    if (bancoIds.has(t.origem)) saldoInicioAno -= (t.valor || 0);
+    if (bancoIds.has(t.destino)) saldoInicioAno += (t.valor || 0);
+  });
+  // Último mês com dado realizado (meses futuros ficam em branco)
+  const ultMes = ano < anoHoje ? 12 : (ano === anoHoje ? mesHoje : 0);
+  const geracao = {};
+  let acum = saldoInicioAno;
+  for (let m = 1; m <= 12; m++) {
+    acum += liquido[m];
+    geracao[m] = m <= ultMes ? acum : null;
+  }
+  const geracaoFinal = ultMes ? geracao[ultMes] : null;
+
   // Montar cabeçalho
   const mesesHeader = MESES_ABR.slice(1).map(m =>
     `<th>${m}</th>`).join('') + '<th class="dfc-col-total">Total</th>';
 
-  // Linha de um grupo
+  // Linha de um grupo — entradas em verde, saídas em vermelho
   const linha = (g) => {
+    const cor = g.tipo === 'entrada' ? 'dfc-val-pos' : 'dfc-val-neg';
+    const fmt = v => `<span class="${cor}">${fmtBRL(v)}</span>`;
     const cells = Array.from({length:12},(_,i)=>{
       const v = dados[i+1][g.id];
       if (!(v > 0)) return '<td><span class="dfc-val-zero">—</span></td>';
-      return `<td class="num-click" title="Ver lançamentos" onclick="abrirDetalheDfc('${g.id}',${i+1})">${fmtDfcVal(v)}</td>`;
+      return `<td class="num-click" title="Ver lançamentos" onclick="abrirDetalheDfc('${g.id}',${i+1})">${fmt(v)}</td>`;
     }).join('');
     const tot = totais[g.id];
     const celTot = tot > 0
-      ? `<td class="dfc-col-total num-click" title="Ver lançamentos do ano" onclick="abrirDetalheDfc('${g.id}',0)">${fmtDfcVal(tot)}</td>`
+      ? `<td class="dfc-col-total num-click" title="Ver lançamentos do ano" onclick="abrirDetalheDfc('${g.id}',0)">${fmt(tot)}</td>`
       : '<td class="dfc-col-total"><span class="dfc-val-zero">—</span></td>';
     return `<tr class="dfc-row-sub"><td>${esc(g.nome)}</td>${cells}${celTot}</tr>`;
   };
 
-  // Linha de resultado
+  // Linha de resultado — cada célula verde (positivo) ou vermelha (negativo)
   const linhaResult = (label, valores, total) => {
     const cells = Array.from({length:12},(_,i)=>
       `<td class="num-click" title="Ver todos os lançamentos do mês" onclick="abrirDetalheDfc('__todos__',${i+1})">${fmtDfcResult(valores[i+1])}</td>`).join('');
-    const rlCls = 'dfc-row-total-rl' + (total < 0 ? ' negativo' : '');
-    return `<tr class="${rlCls}"><td>${label}</td>${cells}<td class="dfc-col-total">${fmtDfcResult(total)}</td></tr>`;
+    return `<tr class="dfc-row-total-rl"><td>${label}</td>${cells}<td class="dfc-col-total">${fmtDfcResult(total)}</td></tr>`;
   };
 
-  const entradaGrupos = grupos.filter(g => g.tipo === 'entrada');
-  const saidaGrupos   = grupos.filter(g => g.tipo !== 'entrada');
+  // Linha Geração de Caixa (saldo acumulado = deve bater com os bancos)
+  const fmtSaldo = v => v === null ? '<span class="dfc-val-zero">—</span>'
+    : `<span class="${v < 0 ? 'dfc-val-neg' : 'dfc-val-pos'}">${v < 0 ? '- ' : ''}${fmtBRL(Math.abs(v))}</span>`;
+  const linhaGeracao = `<tr class="dfc-row-geracao">
+      <td title="Saldo dos bancos em 01/01/${ano} (${fmtBRL(saldoInicioAno)}) + resultado líquido acumulado">🏦 Geração de Caixa (Saldo Acumulado)</td>
+      ${Array.from({length:12},(_,i)=>`<td>${fmtSaldo(geracao[i+1])}</td>`).join('')}
+      <td class="dfc-col-total">${fmtSaldo(geracaoFinal)}</td>
+    </tr>`;
+
+  // Conferência com o saldo atual dos bancos (só no ano corrente)
+  let conferencia = '';
+  if (ano === anoHoje) {
+    const saldoBancos = db.bancos.reduce((s, b) => s + getBancoSaldo(b), 0);
+    const dif = (geracaoFinal || 0) - saldoBancos;
+    const ok = Math.abs(dif) < 0.01;
+    conferencia = `<div class="dfc-conferencia ${ok ? 'ok' : 'dif'}">
+      <span>Saldo inicial do ano: <b>${fmtSaldo(saldoInicioAno)}</b></span>
+      <span>Geração de Caixa até hoje: <b>${fmtSaldo(geracaoFinal || 0)}</b></span>
+      <span>Saldo atual dos bancos: <b>${fmtSaldo(saldoBancos)}</b></span>
+      <span>${ok ? '✅ Confere com os bancos' : `⚠ Diferença: <b>${fmtSaldo(dif)}</b> <button class="btn btn-secondary btn-sm" style="margin-left:6px" onclick="abrirDiferencaDfc(${ano})">🔍 Ver o que causa a diferença</button>`}</span>
+    </div>`;
+  }
+
+  const entradaGrupos = grupos.filter(g => g.tipo === 'entrada' && (!g._sint || totais[g.id] > 0));
+  const saidaGrupos   = grupos.filter(g => g.tipo !== 'entrada' && (!g._sint || totais[g.id] > 0));
 
   const html = `<table class="dfc-table">
     <thead><tr><th>Categoria</th>${mesesHeader}</tr></thead>
@@ -11263,44 +11580,12 @@ function renderDfc() {
       ${entradaGrupos.length ? `<tr class="dfc-row-group"><td colspan="14">📥 ENTRADAS</td></tr>` + entradaGrupos.map(linha).join('') : ''}
       ${saidaGrupos.length ? `<tr class="dfc-row-group"><td colspan="14">📤 SAÍDAS</td></tr>` + saidaGrupos.map(linha).join('') : ''}
       <tr><td colspan="14" style="padding:4px"></td></tr>
-      ${linhaResult('🟢 Resultado Líquido (Entradas − Saídas)', liquido, totalLiquido)}
+      ${linhaResult('Resultado Líquido (Entradas − Saídas)', liquido, totalLiquido)}
+      ${linhaGeracao}
     </tbody>
-  </table>`;
+  </table>${conferencia}`;
 
   wrap.innerHTML = html;
-
-  // Gráfico
-  renderDfcChart(grupos, dados, liquido);
-}
-
-function renderDfcChart(grupos, dados, liquido) {
-  const labels = MESES_ABR.slice(1);
-  const entradaGrupos = grupos.filter(g => g.tipo === 'entrada');
-  const saidaGrupos   = grupos.filter(g => g.tipo !== 'entrada');
-  const recData = Array.from({length:12},(_,i)=> entradaGrupos.reduce((s,g)=>s+dados[i+1][g.id],0));
-  const saidaData = Array.from({length:12},(_,i)=> saidaGrupos.reduce((s,g)=>s+dados[i+1][g.id],0));
-  const liquidoData = Array.from({length:12},(_,i)=>liquido[i+1]);
-
-  if (window._dfcChart) window._dfcChart.destroy();
-  const ctx = document.getElementById('chart-dfc');
-  if (!ctx) return;
-  window._dfcChart = new Chart(ctx, {
-    data: {
-      labels,
-      datasets: [
-        { type:'bar', label:'Receitas', data:recData, backgroundColor:'#86efac99', borderColor:'#16a34a', borderWidth:2, borderRadius:4 },
-        { type:'bar', label:'Total Saídas', data:saidaData, backgroundColor:'#fca5a599', borderColor:'#dc2626', borderWidth:2, borderRadius:4 },
-        { type:'line', label:'Resultado Líquido', data:liquidoData, borderColor:'#ea580c', backgroundColor:'transparent', borderWidth:2.5, pointRadius:4, tension:.3 }
-      ]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins: { legend:{ position:'top' } },
-      scales: {
-        y: { ticks:{ callback: v => 'R$'+v.toLocaleString('pt-BR') } }
-      }
-    }
-  });
 }
 
 
@@ -13756,6 +14041,37 @@ function renderAnaliseFluxo() {
 }
 
 
+// ── Filtros de mês/ano: ao abrir o sistema, todos começam no MÊS e ANO atuais ──
+const _FILTROS_MES_ANO = [
+  ['lf-ano','lf-mes'], ['af-ano','af-mes'], ['pgf-ano','pgf-mes'],
+  ['lrf-ano','lrf-mes'], ['arf-ano','arf-mes'], ['recf-ano','recf-mes'],
+  ['cob-ano','cob-mes'], ['pcf-ano','pcf-mes'], ['rpf-ano','rpf-mes'],
+  ['dfcl-ano','dfcl-mes'], ['ac-ano','ac-mes'], ['fb-ano','fb-mes'], ['fd-ano','fd-mes'],
+  ['kpi-ano','kpi-mes'], ['dash-ano','dash-mes'],
+  ['dfc-ano', null], ['dre-ano', null]
+];
+function aplicarMesAnoAtual() {
+  const hoje = new Date();
+  const ano = String(hoje.getFullYear()), mes = String(hoje.getMonth() + 1);
+  _FILTROS_MES_ANO.forEach(([idAno, idMes]) => {
+    const a = document.getElementById(idAno);
+    if (a) {
+      if (![...a.options].some(o => o.value === ano)) {
+        const opt = document.createElement('option'); opt.value = ano; opt.textContent = ano;
+        const primeiroAno = [...a.options].find(o => o.value);
+        a.insertBefore(opt, primeiroAno || null);
+      }
+      a.value = ano;
+    }
+    const m = idMes ? document.getElementById(idMes) : null;
+    if (m && [...m.options].some(o => o.value === mes)) m.value = mes;
+  });
+  try {
+    localStorage.setItem('477_dash_ano', ano); localStorage.setItem('477_dash_mes', mes);
+    localStorage.setItem('477_dash_filtros', JSON.stringify({ ano, mes }));
+  } catch(e) {}
+}
+
 async function initApp() {
   await loadAllData();
   populateYearSelects();
@@ -13781,6 +14097,8 @@ async function initApp() {
   // usuário clica nela — showPage() já chama o render correspondente.
   document.getElementById('l-dtcompra').value = today();
   populateYearSelectsReceber();
+  if (typeof popularFiltrosFluxoDiario === 'function') popularFiltrosFluxoDiario();
+  aplicarMesAnoAtual();
   document.getElementById('lr-dtvenda').value = today();
   document.getElementById('dfc-lan-data').value = today();
   populateDfcCatSelects();
@@ -15900,6 +16218,25 @@ function toggleDtRecebido(prefix, autoPreencher) {
   }
 }
 
+// ── Bloqueio de data futura em pagamento/recebimento ──────────────────
+// Pagamento e recebimento só podem ser lançados com data até HOJE.
+const _CAMPOS_DATA_ATE_HOJE = ['l-dtpago','edit-dtpago','lr-dtrecebido','elr-dtrecebido',
+  'modal-pago-data','modal-recebido-data','cob-bx-data','mp-data-ate','mr-data-ate'];
+function dataFuturaBloqueada(dt, rotulo, campoId) {
+  if (!dt) return false;
+  const hoje = _hojeLocal();
+  if (dt <= hoje) return false;
+  alert(`❌ ${rotulo || 'Data'} não pode ser no futuro.\n\nInformada: ${fmtDate(dt)} · Hoje: ${fmtDate(hoje)}\n\nSó é permitido lançar pagamento/recebimento até a data de hoje.`);
+  const el = campoId ? document.getElementById(campoId) : null;
+  if (el) el.focus();
+  return true;
+}
+// Limita o calendário desses campos até hoje (ao focar/clicar)
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (el && el.id && _CAMPOS_DATA_ATE_HOJE.includes(el.id)) el.max = _hojeLocal();
+});
+
 function validarDataRecebimentoObrigatoria(recebido, dt, campoId) {
   if (recebido === 'sim' && !dt) {
     alert('Informe a Data do Recebimento.\n\nTodo lançamento marcado como RECEBIDO precisa da data em que o valor entrou — sem ela a conta não entra no fluxo de caixa nem no saldo do banco.');
@@ -15907,6 +16244,7 @@ function validarDataRecebimentoObrigatoria(recebido, dt, campoId) {
     if (el) el.focus();
     return false;
   }
+  if (recebido === 'sim' && dataFuturaBloqueada(dt, 'Data do Recebimento', campoId)) return false;
   return true;
 }
 
@@ -15917,6 +16255,7 @@ function validarDataPagamentoObrigatoria(pago, dtpago, campoId) {
     if (el) { el.focus(); }
     return false;
   }
+  if (pago === 'sim' && dataFuturaBloqueada(dtpago, 'Data do Pagamento', campoId)) return false;
   return true;
 }
 
@@ -16545,8 +16884,10 @@ function popularAnosCobranca() {
   const anos = new Set();
   for (let y = atual - 2; y <= atual + 1; y++) anos.add(y);
   db.lancreceber.forEach(l => { if (l.dtprev) anos.add(parseInt(l.dtprev.split('-')[0])); });
+  const v = sel.value;
   sel.innerHTML = '<option value="">Todos</option>' +
     [...anos].filter(y => y > 1990).sort((x,y)=>y-x).map(y=>`<option value="${y}">${y}</option>`).join('');
+  if (v) sel.value = v;
   sel.dataset.ok = '1';
 }
 function clearCobrancaFiltros() {
@@ -16878,6 +17219,7 @@ async function addBaixaCobranca() {
   const obs   = document.getElementById('cob-bx-obs').value.trim();
 
   if (!data)  { alert('Informe a data do recebimento.'); return; }
+  if (dataFuturaBloqueada(data, 'Data do Recebimento', 'cob-bx-data')) return;
   if (isNaN(valor) || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
   if (!forma) { alert('Selecione a forma de recebimento (PIX, dinheiro, cheque...).'); return; }
   if (!banco) { alert('Selecione o banco/conta em que o valor entrou.'); return; }
@@ -17943,6 +18285,7 @@ function _detLinha(p, kind) {
   const prod = p.prod ? (kind === 'rec' ? getProdVendaNome(p.prod) : getProdNome(p.prod)) : '';
   const quitado = kind === 'rec' ? p.isRecebido : p.isPago;
   const meta = [
+    p.motivo ? '⚠ ' + p.motivo : null,
     p.totalParc > 1 ? `parcela ${p.parcIdx}/${p.totalParc}` : null,
     p.nf ? 'NF ' + p.nf : null,
     p.venc ? 'vence ' + fmtDate(p.venc) : null,
@@ -17958,6 +18301,7 @@ function _detLinha(p, kind) {
     </div>
     <strong style="font-family:DM Mono,monospace;color:${kind === 'rec' ? '#166534' : '#b91c1c'}">${fmtBRL(p.valParc)}</strong>
     <span style="display:flex;gap:6px">
+      ${p.corrigirData ? `<button class="btn btn-primary btn-sm" onclick="corrigirDataBaixa('${tabela}','${p.lancId}',${p.parcIdx || 1},'${p.venc || ''}')">Corrigir data</button>` : ''}
       <button class="btn btn-secondary btn-sm" onclick="editarDoDetalhe('${tabela}','${p.lancId}')">Editar</button>
       <button class="btn btn-danger btn-sm" onclick="excluirDoDetalhe('${tabela}','${p.lancId}')">Excluir</button>
     </span>
@@ -18099,12 +18443,100 @@ function abrirDetalheDfc(grupoId, mes) {
 
     return {
       titulo: `${nomeGrupo} — ${periodo}`,
-      subtitulo: 'Pela previsão de vencimento, como no demonstrativo',
+      subtitulo: 'Realizado — pela data do pagamento/recebimento, até hoje',
       rec:    todos.filter(i => i.kind === 'rec'),
       des:    todos.filter(i => i.kind === 'des'),
       extras: todos.filter(i => i.kind === 'dfc')
     };
   });
+}
+
+// Lista exatamente o que faz a Geração de Caixa do DFC ≠ saldo dos bancos.
+function abrirDiferencaDfc(ano) {
+  abrirListaLancamentos('', () => {
+    const hoje = _hojeLocal();
+    const inicioAno = `${ano}-01-01`;
+    const bancoIds = new Set(db.bancos.map(b => b.id));
+    const inclPagar   = document.getElementById('dfc-incluir-pagar').checked;
+    const inclReceber = document.getElementById('dfc-incluir-receber').checked;
+    const rec = [], des = [], extras = [];
+    const noAno = d => d >= inicioAno && d <= hoje;
+    const motivoConta = b => !b ? 'SEM conta bancária — entra no DFC, não entra no banco'
+                               : 'conta EXCLUÍDA do cadastro — entra no DFC, não entra no banco';
+
+    getParcelasReceber(true).forEach(p => {
+      const d = p.dtrecebido; if (!d) return;
+      const temBanco = bancoIds.has(p.banco);
+      if (temBanco && d > hoje) rec.push(Object.assign({}, p, { corrigirData: true, motivo: 'recebido com DATA FUTURA (' + fmtDate(d) + ') — entra no banco, não entra no DFC' }));
+      else if (temBanco && !inclReceber && noAno(d)) rec.push(Object.assign({}, p, { motivo: '"Incluir Contas a Receber" desmarcado' }));
+      else if (!temBanco && inclReceber && noAno(d)) rec.push(Object.assign({}, p, { motivo: motivoConta(p.banco) }));
+    });
+    getParcelas(true).forEach(p => {
+      const d = p.dtpago; if (!d) return;
+      const temBanco = bancoIds.has(p.banco);
+      if (temBanco && d > hoje) des.push(Object.assign({}, p, { corrigirData: true, motivo: 'pago com DATA FUTURA (' + fmtDate(d) + ') — sai do banco, não sai do DFC' }));
+      else if (temBanco && !inclPagar && noAno(d)) des.push(Object.assign({}, p, { motivo: '"Incluir Contas a Pagar" desmarcado' }));
+      else if (!temBanco && inclPagar && noAno(d)) des.push(Object.assign({}, p, { motivo: motivoConta(p.banco) }));
+    });
+    db.dfc_lans.forEach(l => {
+      if (!l.data || !noAno(l.data)) return;
+      const catObj = db.dfc_cats.find(x => x.id === l.cat);
+      if (!catObj) return;
+      extras.push({ kind: 'dfc', id: l.id, cat: l.cat, desc: l.desc, valor: l.valor || 0, data: l.data,
+        recorrente: l.recorrente, tipoEntrada: catObj.tipo === 'entrada' });
+    });
+    // Transferências que mexem no saldo total dos bancos (uma das pontas não é conta cadastrada)
+    let transf = 0, nTransf = 0;
+    (db.transferencias || []).forEach(t => {
+      const o = bancoIds.has(t.origem), de = bancoIds.has(t.destino);
+      if (o === de) return;
+      if (t.data && t.data < inicioAno) return; // já estão no saldo inicial do DFC
+      transf += (de ? 1 : -1) * (t.valor || 0); nTransf++;
+    });
+    const sub = 'Itens que entram em um e não no outro'
+      + (nTransf ? ` · ${nTransf} transferência(s) com conta excluída/vazia: ${transf >= 0 ? '+' : '-'} ${fmtBRL(Math.abs(transf))} no banco` : '')
+      + ((!rec.length && !des.length && !extras.length && !nTransf) ? ' · ✅ Nenhum item encontrado' : '');
+    return { titulo: `Diferença DFC × Bancos — ${ano}`, subtitulo: sub, rec, des, extras };
+  });
+}
+
+// Corrige a data de pagamento/recebimento de UMA parcela que ficou com data futura.
+// Sugere o vencimento (se já passou) ou hoje. Não aceita data depois de hoje.
+async function corrigirDataBaixa(tabela, lancId, parcIdx, venc) {
+  const isPagar = tabela === 'pagar';
+  const hoje = _hojeLocal();
+  const sugestao = (venc && venc <= hoje) ? venc : hoje;
+  const txt = prompt(`Informe a data correta do ${isPagar ? 'pagamento' : 'recebimento'} (dd/mm/aaaa).\nNão pode ser depois de hoje (${fmtDate(hoje)}).`, fmtDate(sugestao));
+  if (txt === null) return;
+  const mm = String(txt).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!mm) { alert('Data inválida. Use o formato dd/mm/aaaa.'); return; }
+  const nova = `${mm[3]}-${mm[2].padStart(2,'0')}-${mm[1].padStart(2,'0')}`;
+  if (isNaN(new Date(nova + 'T00:00:00'))) { alert('Data inválida.'); return; }
+  if (dataFuturaBloqueada(nova, isPagar ? 'Data do Pagamento' : 'Data do Recebimento')) return;
+
+  const lista = isPagar ? db.lancamentos : db.lancreceber;
+  const l = lista.find(x => x.id === lancId); if (!l) return;
+  const n = l.parcelas || 1;
+  const campoSt = isPagar ? 'pago' : 'recebido', campoDt = isPagar ? 'dtpago' : 'dtrecebido';
+  const anterior = { parcela_datas: l.parcela_datas, [campoSt]: l[campoSt], [campoDt]: l[campoDt] };
+  let payload;
+  if (n > 1) {
+    l.parcela_datas = _setParcelaPagoStatus(l, parcIdx, true, nova);
+    const { pagos, dtpagos } = _parseParcelas(l.parcela_datas);
+    const todas = pagos.slice(0, n).every(x => x === true);
+    l[campoSt] = todas ? 'sim' : 'nao';
+    l[campoDt] = todas ? (dtpagos.slice(0, n).filter(Boolean).sort().slice(-1)[0] || '') : '';
+    payload = { parcela_datas: l.parcela_datas, [campoSt]: l[campoSt], [campoDt]: l[campoDt] };
+  } else {
+    l[campoDt] = nova;
+    payload = { [campoDt]: nova };
+  }
+  const ok = await sbFetch(isPagar ? 'lancamentos' : 'lancreceber', 'PATCH', payload, `?id=eq.${lancId}`);
+  if (!ok) { Object.assign(l, anterior); alert('❌ Não foi possível salvar a correção.' + sbErroMsg()); return; }
+  bumpDbVer();
+  renderListaLancamentos();
+  if (paginaVisivel('dfc-demonstrativo')) renderDfc();
+  alert(`✅ Data corrigida para ${fmtDate(nova)}.`);
 }
 
 // ── Fluxo de Caixa Diário ─────────────────────────────────────────────
