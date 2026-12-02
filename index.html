@@ -4180,8 +4180,10 @@ tr.cob-dia-vazio > td {
       </div>
       <div id="edit-parcela-dates-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
     </div>
+    <!-- ══ MÊS GERADO POR UM CUSTO FIXO ══ -->
+    <div id="edit-cf-mes-info" style="display:none;border:1px solid #ddd6fe;border-left:4px solid #7c3aed;border-radius:8px;padding:12px 14px;margin-bottom:16px;background:#f5f3ff;font-size:12.5px;color:#44403c;line-height:1.5;"></div>
     <!-- ══ CUSTO FIXO + VIGÊNCIAS ══ -->
-    <div style="border:1px solid #e7e5e4;border-radius:8px;padding:12px 14px;margin-bottom:16px;background:#fcfcfb;">
+    <div id="edit-custofixo-wrap" style="border:1px solid #e7e5e4;border-radius:8px;padding:12px 14px;margin-bottom:16px;background:#fcfcfb;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:#44403c;margin:0;">
         <input type="checkbox" id="edit-custofixo" onchange="toggleCustoFixoBox('edit')" style="width:16px;height:16px;accent-color:#ea580c;cursor:pointer;" />
         🔁 Marcar como Custo Fixo (despesa recorrente)
@@ -5078,7 +5080,10 @@ async function loadAllData() {
       if (!lancId) return;
       let obj = null;
       try { obj = JSON.parse(c.value); } catch(e) { obj = null; }
-      if (obj && obj.ativo) db.custosfixos[lancId] = { ativo: true, vigencias: obj.vigencias || [] };
+      // [CORREÇÃO] "gerados" (os lançamentos de cada mês) também precisa ser lido:
+      // sem ele, salvar o custo fixo depois de recarregar a página criava todos os
+      // meses de novo (lançamentos em duplicidade).
+      if (obj && obj.ativo) db.custosfixos[lancId] = { ativo: true, vigencias: obj.vigencias || [], gerados: obj.gerados || [] };
     });
     // Cobrança: follow-ups e baixas parciais (key = "cobranca:<lancId>:<parcela>")
     cobrancaDados = {};
@@ -5119,6 +5124,8 @@ async function loadAllData() {
     popularSeletorEmpresa();
     populateEmpresaSelects();
     bumpDbVer(); // [OTIMIZADO] dados novos => reconstrói índices e parcelas
+    // Custos fixos sem data final: cria os meses que faltam até 12 meses à frente.
+    try { await cfRenovarAutomatico(); } catch(e) { console.warn('Custos fixos (renovação):', e); }
   } catch(e) {
     console.error('Erro ao carregar dados:', e);
     alert('Erro ao conectar ao banco de dados. Verifique a conexão.');
@@ -6653,7 +6660,7 @@ function renderLancamentos() {
       <td>${getFornNome(l.forn)}</td>
       <td>${l.prod ? getProdNome(l.prod) : '—'}</td>
       <td>${catCell}</td>
-      <td style="font-family:DM Mono,monospace">${fmtBRL(l.valor)}</td>
+      <td style="font-family:DM Mono,monospace">${fmtBRL(l.valor)}${cfSeloMes(l.id)}</td>
       <td>${l.parcelas}x</td>
       <td>${fmtDate(l.dtprev)}</td>
       <td><span class="${ltClass}">${lt}d</span></td>
@@ -6711,6 +6718,8 @@ function editLancamento(id) {
   if (cfChkE) cfChkE.checked = !!cfDados;
   limparCamposVigencia('edit');
   toggleCustoFixoBox('edit');
+  // Mês gerado por um custo fixo: mostra de qual custo ele é e se foi ajustado.
+  cfMostrarInfoMes(id);
   // Populate manual parcela dates if present
   if (l.parcelas > 1) {
     toggleParcelaDates('edit-parcelas', 'edit-parcela-dates');
@@ -6729,6 +6738,7 @@ async function updateLancamento() {
   const id = document.getElementById('edit-lanc-id').value;
   const l = db.lancamentos.find(x=>x.id===id);
   if(!l) return;
+  const _antesCf = Object.assign({}, l);   // para saber o que mudou num mês de custo fixo
   const pago = document.getElementById('edit-pago').value;
   const banco = document.getElementById('edit-banco') ? document.getElementById('edit-banco').value : (l.banco||'');
   if (!validarBancoObrigatorio(pago, banco)) return;
@@ -6775,6 +6785,9 @@ async function updateLancamento() {
     parcela_datas: l.parcela_datas
   }, `?id=eq.${l.id}`);
   if (!okU) { alert('❌ Não foi possível salvar a edição no banco de dados.' + sbErroMsg()); return; }
+  // Mês de um custo fixo editado à mão: fica marcado como ajustado e deixa de
+  // ser sobrescrito quando as vigências do custo fixo forem salvas de novo.
+  await cfRegistrarAjusteMes(l, _antesCf);
   const geradosCfE = await cfSincronizarRecorrencias(l, _vigTemp.edit, ehCustoFixoEdit);
   const okCfE = await cfSalvarNoBanco(l.id, ehCustoFixoEdit, _vigTemp.edit, geradosCfE);
   if (!okCfE) alert('⚠ O lançamento foi salvo, mas o custo fixo/vigências não puderam ser gravados.' + sbErroMsg());
@@ -6791,7 +6804,7 @@ async function deleteLancamento(id) {
   const baseCf = db.lancamentos.find(x => x.id === id);
   if (baseCf && cfEhCustoFixo(id)) {
     const temFuturos = ((cfDadosDoLanc(id) || {}).gerados || []).length > 0;
-    if (temFuturos && confirm('Este é um custo fixo. Excluir também os lançamentos dos outros meses que ainda não foram pagos?')) {
+    if (temFuturos && confirm('Este é um custo fixo. Excluir também os lançamentos dos outros meses que ainda não foram pagos?\n\n(Meses já pagos ou ajustados à mão continuam.)')) {
       await cfSincronizarRecorrencias(baseCf, [], false);
     }
     await cfSalvarNoBanco(id, false, []);
@@ -7482,7 +7495,7 @@ function renderApagar() {
       <td>${p.prod ? getProdNome(p.prod) : '—'}</td>
       <td>${catCell}</td>
       <td style="font-family:DM Mono,monospace">${p.parcIdx}/${p.totalParc}</td>
-      <td style="font-family:DM Mono,monospace">${fmtBRL(p.valParc)}</td>
+      <td style="font-family:DM Mono,monospace">${fmtBRL(p.valParc)}${cfSeloMes(p.lancId)}</td>
       <td style="font-family:DM Mono,monospace;font-size:12px;color:#57534e">${fmtDate(p.dtcompra)}</td>
       <td>${fmtDate(p.venc)}</td>
       <td><span class="badge ${sit.cls}">${sit.label}</span></td>
@@ -8284,7 +8297,9 @@ async function salvarCategoriaPago() {
   if (!l) { closeModal('modal-editar-categoria-pago'); return; }
   const res = await sbFetch('lancamentos', 'PATCH', { cat_dre: catId }, `?id=eq.${lancId}`);
   if (!res) { alert('❌ Erro ao salvar categoria.'); return; }
+  const _antesCat = Object.assign({}, l);
   l.cat_dre = catId;
+  await cfRegistrarAjusteMes(l, _antesCat);
   closeModal('modal-editar-categoria-pago');
   renderPagas(); renderApagar(); renderLancamentos();
 }
@@ -16340,7 +16355,8 @@ async function cfSalvarNoBanco(lancId, ativo, vigencias, gerados) {
   const del = await sbFetch('config', 'DELETE', null, `?key=eq.${encodeURIComponent(key)}`);
   if (del === null) return false;
   if (!ativo) { delete db.custosfixos[lancId]; bumpDbVer(); return true; }
-  const payload = { ativo: true, vigencias: vigOrdenar(vigencias || []), gerados: gerados || anteriores };
+  // v:2 = já usa a marcação de meses ajustados à mão
+  const payload = { ativo: true, v: 2, vigencias: vigOrdenar(vigencias || []), gerados: gerados || anteriores };
   const ok = await sbFetch('config', 'POST', { id: uid(), key, value: JSON.stringify(payload) });
   if (!ok) return false;
   db.custosfixos[lancId] = payload;
@@ -16353,8 +16369,19 @@ async function cfSalvarNoBanco(lancId, ativo, vigencias, gerados) {
 // vigências, o sistema cria um lançamento próprio (1x, em aberto), que
 // aparece normalmente em Contas a Pagar, DRE, DFC e fluxos. Os ids criados
 // ficam guardados junto das vigências ("gerados"), para que uma edição
-// posterior ajuste, crie ou remova os meses — sem nunca mexer em um mês
-// que já foi pago. Vigência sem fim gera os próximos 12 meses.
+// posterior ajuste, crie ou remova os meses.
+// Um mês NUNCA é alterado nem removido quando:
+//   • já foi pago; ou
+//   • foi ajustado à mão (editado direto no lançamento do mês). Nesse caso o
+//     item de "gerados" guarda em "ajustes" o valor original de cada campo
+//     alterado, e o mês aparece marcado como "ajustado".
+// Vigência sem fim gera os próximos 12 meses e é renovada ao abrir o sistema.
+const CF_OBS_REC = '🔁 Custo fixo recorrente';
+// Campos que, alterados à mão num mês, marcam o mês como ajustado.
+const CF_CAMPOS_AJ = ['valor', 'dtcompra', 'dtprev', 'forn', 'prod', 'cat_dre', 'financeiro', 'obs'];
+const CF_ROTULO_CAMPO = { valor:'Valor', dtcompra:'Data competência', dtprev:'Prev. pagamento', forn:'Fornecedor',
+  prod:'Item', cat_dre:'Categoria', financeiro:'Financeiro', obs:'Observação' };
+
 function _ymAdd(ym, n) {
   let [y, m] = ym.split('-').map(Number);
   m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1;
@@ -16388,31 +16415,67 @@ function _cfCamposMes(base, ym) {
     dtprev:   base.dtprev ? _vencMensal(base.dtprev, off + 1) : _vencMensal(base.dtcompra || today(), off + 1)
   };
 }
+function _cfObsRec(base) { return CF_OBS_REC + (base.obs ? ' — ' + base.obs : ''); }
+// Como o lançamento de um mês fica segundo o custo fixo (sem ajustes).
+function _cfCamposDesejados(base, ym, valor) {
+  return Object.assign(_cfCamposMes(base, ym), {
+    valor, forn: base.forn, prod: base.prod || '', cat_dre: base.cat_dre || '',
+    empresa_id: base.empresa_id, financeiro: base.financeiro || 'nao', obs: _cfObsRec(base)
+  });
+}
+function _cfIgual(a, b) {
+  const va = (a == null) ? '' : a, vb = (b == null) ? '' : b;
+  if (va === '' || vb === '') return va === vb;
+  if (typeof va === 'number' || typeof vb === 'number') return Math.abs(Number(va) - Number(vb)) < 0.005;
+  return String(va) === String(vb);
+}
+
+// Índice "id do lançamento do mês" -> { paiId, dados, g }
+var _cfIdx = { ver: -1, mapa: null };
+function cfIndiceMeses() {
+  if (_cfIdx.mapa && _cfIdx.ver === _dbVer) return _cfIdx.mapa;
+  const m = new Map();
+  Object.entries(db.custosfixos || {}).forEach(([paiId, d]) =>
+    (d.gerados || []).forEach(g => m.set(g.id, { paiId, dados: d, g })));
+  _cfIdx = { ver: _dbVer, mapa: m };
+  return m;
+}
+function cfPaiDoMes(lancId) { return cfIndiceMeses().get(lancId) || null; }
+function cfMesAjustado(g) { return !!(g && g.ajustes && Object.keys(g.ajustes).length); }
+
+// Lançamentos "🔁 Custo fixo recorrente" deste custo que não estão na lista
+// "gerados" (sobras de uma versão antiga que perdia essa lista ao recarregar).
+function _cfOrfaos(base) {
+  const meus = cfIndiceMeses();
+  return db.lancamentos.filter(x => x.id !== base.id && !meus.has(x.id) && !(db.custosfixos || {})[x.id] &&
+    String(x.obs || '').startsWith(CF_OBS_REC) && x.empresa_id === base.empresa_id &&
+    x.forn === base.forn && (x.prod || '') === (base.prod || ''));
+}
+
 // Ajusta os lançamentos dos outros meses. Devolve a nova lista "gerados".
 async function cfSincronizarRecorrencias(base, vigencias, ativo) {
   const antigos = ((cfDadosDoLanc(base.id) || {}).gerados) || [];
   const desejados = ativo ? _cfMesesDesejados(base, vigencias) : new Map();
   const tratados = new Set();
   const manter = [], apagar = [];
-  const obsRec = '🔁 Custo fixo recorrente' + (base.obs ? ' — ' + base.obs : '');
+  const travado = g => { const l = db.lancamentos.find(x => x.id === g.id); return !l || l.pago === 'sim' || cfMesAjustado(g); };
 
+  // 1º os meses que não podem mudar: fora da empresa ativa/excluídos, pagos ou ajustados à mão
   for (const g of antigos) {
+    if (!travado(g)) continue;
+    manter.push(g); tratados.add(g.mes);
+  }
+  // 2º os demais: atualiza para o valor da vigência ou remove se saiu da vigência
+  for (const g of antigos) {
+    if (travado(g)) continue;
     const l = db.lancamentos.find(x => x.id === g.id);
-    if (!l) { manter.push(g); tratados.add(g.mes); continue; } // fora da empresa ativa: não mexe
-    const pago = l.pago === 'sim';
     if (desejados.has(g.mes) && !tratados.has(g.mes)) {
       tratados.add(g.mes);
       manter.push(g);
-      if (!pago) {
-        const campos = Object.assign(_cfCamposMes(base, g.mes), {
-          valor: desejados.get(g.mes), forn: base.forn, prod: base.prod, cat_dre: base.cat_dre,
-          empresa_id: base.empresa_id, financeiro: base.financeiro, tipo_pag: base.tipo_pag, obs: obsRec
-        });
-        Object.assign(l, campos);
-        await sbFetch('lancamentos', 'PATCH', campos, `?id=eq.${l.id}`);
-      }
-    } else if (pago) {
-      manter.push(g); tratados.add(g.mes); // mês já pago nunca é apagado
+      const alvo = _cfCamposDesejados(base, g.mes, desejados.get(g.mes));
+      const dif = {};
+      Object.keys(alvo).forEach(k => { if (!_cfIgual(l[k], alvo[k])) dif[k] = alvo[k]; });
+      if (Object.keys(dif).length && await sbFetch('lancamentos', 'PATCH', dif, `?id=eq.${l.id}`)) Object.assign(l, dif);
     } else {
       apagar.push(l.id);
     }
@@ -16424,13 +16487,33 @@ async function cfSincronizarRecorrencias(base, vigencias, ativo) {
     antigos.filter(g => r.falha.includes(g.id)).forEach(g => manter.push(g));
   }
 
+  // Meses que faltam: antes de criar, reaproveita um lançamento antigo do mesmo
+  // custo que tenha ficado fora da lista (evita duplicar o mês). Se ele estiver
+  // diferente do custo fixo, fica marcado como ajustado — nada é sobrescrito.
+  const faltam = [...desejados.keys()].filter(ym => !tratados.has(ym));
+  if (faltam.length) {
+    const orfaos = _cfOrfaos(base), usados = new Set();
+    for (const ym of faltam) {
+      const o = orfaos.find(x => !usados.has(x.id) && (x.dtcompra || '').slice(0, 7) === ym);
+      if (!o) continue;
+      usados.add(o.id); tratados.add(ym);
+      const g = { id: o.id, mes: ym };
+      if (o.pago !== 'sim') {
+        const alvo = _cfCamposDesejados(base, ym, desejados.get(ym)), aj = {};
+        CF_CAMPOS_AJ.forEach(c => { if (!_cfIgual(o[c], alvo[c])) aj[c] = alvo[c]; });
+        if (Object.keys(aj).length) { g.ajustes = aj; g.ajustado_em = null; g.detectado = true; }
+      }
+      manter.push(g);
+    }
+  }
+
   const novos = [];
   desejados.forEach((valor, ym) => {
     if (tratados.has(ym)) return;
     novos.push(Object.assign({
       id: uid(), empresa_id: base.empresa_id, nf: '', forn: base.forn, prod: base.prod,
       valor, parcelas: 1, financeiro: base.financeiro || 'nao', pago: 'nao', tipo_pag: base.tipo_pag || '',
-      banco: '', cat_dre: base.cat_dre || '', obs: obsRec, dtpago: '', parcela_datas: null
+      banco: '', cat_dre: base.cat_dre || '', obs: _cfObsRec(base), dtpago: '', parcela_datas: null
     }, _cfCamposMes(base, ym), { _mes: ym }));
   });
   if (novos.length) {
@@ -16449,6 +16532,140 @@ async function cfSincronizarRecorrencias(base, vigencias, ativo) {
   }
   bumpDbVer();
   return manter.sort((a, b) => a.mes.localeCompare(b.mes));
+}
+
+// ── Mês editado à mão ──────────────────────────────────────────────────
+// Chamado depois de salvar a edição de um lançamento. Se ele for um mês de
+// custo fixo, guarda o valor original de cada campo alterado. Se todos os
+// campos voltarem ao original, o mês deixa de ser "ajustado".
+async function cfRegistrarAjusteMes(l, antes) {
+  const ref = cfPaiDoMes(l.id);
+  if (!ref) return;
+  const g = ref.g, aj = Object.assign({}, g.ajustes || {});
+  let mudou = false;
+  CF_CAMPOS_AJ.forEach(c => {
+    if (_cfIgual(antes[c], l[c])) return;
+    mudou = true;
+    if (!(c in aj)) aj[c] = antes[c] == null ? '' : antes[c];
+    if (_cfIgual(aj[c], l[c])) delete aj[c];          // voltou ao valor original
+  });
+  if (!mudou) return;
+  if (Object.keys(aj).length) { g.ajustes = aj; g.ajustado_em = new Date().toISOString(); delete g.detectado; }
+  else { delete g.ajustes; delete g.ajustado_em; delete g.detectado; }
+  const ok = await cfSalvarNoBanco(ref.paiId, true, ref.dados.vigencias, ref.dados.gerados);
+  if (!ok) alert('⚠ O lançamento foi salvo, mas não foi possível marcá-lo como ajustado no custo fixo.\nSe as vigências forem salvas de novo, este mês pode voltar ao valor do custo fixo.' + sbErroMsg());
+}
+
+// Volta um mês ajustado aos valores do custo fixo (vigência atual).
+async function cfDesfazerAjusteMes(lancId) {
+  if (!exigirAcao('acao:editar')) return;
+  const ref = cfPaiDoMes(lancId);
+  if (!ref || !cfMesAjustado(ref.g)) return;
+  const base = db.lancamentos.find(x => x.id === ref.paiId);
+  if (!base) { alert('O lançamento original deste custo fixo não está carregado (pode ser de outra empresa). Selecione a empresa dele e tente de novo.'); return; }
+  const dentro = _cfMesesDesejados(base, ref.dados.vigencias).has(ref.g.mes);
+  if (!confirm('Voltar este mês aos valores do custo fixo?\n\nOs ajustes feitos à mão neste mês serão substituídos pelos dados do lançamento original e pelo valor da vigência.' +
+    (dentro ? '' : '\n\n⚠ Este mês está FORA das vigências atuais: o lançamento dele será EXCLUÍDO.'))) return;
+  delete ref.g.ajustes; delete ref.g.ajustado_em; delete ref.g.detectado;
+  const gerados = await cfSincronizarRecorrencias(base, ref.dados.vigencias, true);
+  const ok = await cfSalvarNoBanco(ref.paiId, true, ref.dados.vigencias, gerados);
+  if (!ok) alert('⚠ Não foi possível gravar o custo fixo.' + sbErroMsg());
+  closeModal('modal-lanc');
+  renderLancamentos(); renderApagar(); renderPagas(); renderCustosFixos();
+}
+
+// ── Ao abrir o sistema ─────────────────────────────────────────────────
+// 1) Custos fixos gravados antes desta versão: os meses em aberto que estão
+//    diferentes do custo fixo foram editados à mão — passam a ficar marcados
+//    como ajustados, para não serem sobrescritos.
+// 2) Vigência sem data final: cria os meses que faltam (até 12 meses à frente).
+async function cfRenovarAutomatico() {
+  if (!podeAcao('acao:editar')) return;
+  for (const [paiId, d] of Object.entries(db.custosfixos || {})) {
+    const base = db.lancamentos.find(x => x.id === paiId);
+    if (!base || !(d.vigencias || []).length) continue;
+    const desej = _cfMesesDesejados(base, d.vigencias);
+    let gravar = false;
+    if (d.v !== 2) {
+      for (const g of (d.gerados || [])) {
+        if (cfMesAjustado(g) || !desej.has(g.mes)) continue;
+        const l = db.lancamentos.find(x => x.id === g.id);
+        if (!l || l.pago === 'sim') continue;
+        const alvo = _cfCamposDesejados(base, g.mes, desej.get(g.mes)), aj = {};
+        CF_CAMPOS_AJ.forEach(c => { if (!_cfIgual(l[c], alvo[c])) aj[c] = alvo[c]; });
+        if (Object.keys(aj).length) { g.ajustes = aj; g.ajustado_em = null; g.detectado = true; }
+      }
+      gravar = true;
+    }
+    let gerados = d.gerados || [];
+    const tem = new Set(gerados.map(g => g.mes));
+    if ([...desej.keys()].some(ym => !tem.has(ym))) {
+      gerados = await cfSincronizarRecorrencias(base, d.vigencias, true);
+      gravar = true;
+    }
+    if (gravar) await cfSalvarNoBanco(paiId, true, d.vigencias, gerados);
+  }
+}
+
+// ── Indicações na tela ─────────────────────────────────────────────────
+function _cfFmtCampo(c, v) {
+  if (v == null || v === '') return '(vazio)';
+  if (c === 'valor') return fmtBRL(v);
+  if (c === 'dtcompra' || c === 'dtprev') return fmtDate(v);
+  if (c === 'forn') return esc(getFornNome(v));
+  if (c === 'prod') return esc(getProdNome(v));
+  if (c === 'cat_dre') return esc(getDreCatNome(v));
+  if (c === 'financeiro') return v === 'sim' ? 'Sim' : 'Não';
+  return esc(v);
+}
+// Selo ao lado do valor nas listas: 🔁 mês de custo fixo · ✎ ajustado à mão
+function cfSeloMes(lancId) {
+  const ref = cfPaiDoMes(lancId);
+  if (!ref) return '';
+  if (cfMesAjustado(ref.g)) {
+    const tip = 'Mês de custo fixo ajustado à mão — não muda quando as vigências forem salvas. Original: ' +
+      Object.entries(ref.g.ajustes).map(([c, v]) => (CF_ROTULO_CAMPO[c] || c) + ' ' + String(_cfFmtCampo(c, v)).replace(/<[^>]*>/g, '')).join(' · ');
+    return ` <span title="${esc(tip)}" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:9px;background:#ede9fe;color:#6d28d9;font-family:Inter,sans-serif;font-size:10px;font-weight:700;vertical-align:middle;cursor:help">✎ ajustado</span>`;
+  }
+  return ` <span title="Mês gerado por custo fixo — segue as vigências" style="font-size:11px;opacity:.55;cursor:help">🔁</span>`;
+}
+// Quadro no formulário de edição quando o lançamento é um mês de custo fixo.
+function cfMostrarInfoMes(id) {
+  const box = document.getElementById('edit-cf-mes-info');
+  const wrap = document.getElementById('edit-custofixo-wrap');
+  const ref = cfPaiDoMes(id);
+  if (wrap) wrap.style.display = ref ? 'none' : '';   // um mês não pode virar outro custo fixo
+  if (!box) return;
+  if (!ref) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const base = db.lancamentos.find(x => x.id === ref.paiId);
+  const l = db.lancamentos.find(x => x.id === id);
+  const nome = base ? getFornNome(base.forn) + (base.prod ? ' · ' + getProdNome(base.prod) : '') : 'custo fixo';
+  const [a, m] = ref.g.mes.split('-');
+  const pago = !!(l && l.pago === 'sim');
+  let html = `<b>🔁 Mês ${m}/${a} do custo fixo “${esc(nome)}”</b><br>`;
+  if (cfMesAjustado(ref.g)) {
+    const itens = Object.entries(ref.g.ajustes).map(([c, v]) => `${CF_ROTULO_CAMPO[c] || c}: <b>${_cfFmtCampo(c, v)}</b>`).join(' · ');
+    html += `<span style="color:#6d28d9;font-weight:700">✎ Ajustado à mão${ref.g.ajustado_em ? ' em ' + fmtDate(ref.g.ajustado_em.slice(0, 10)) : ''}${ref.g.detectado ? ' (estava diferente do custo fixo ao atualizar o sistema)' : ''}.</span>
+      Pelo custo fixo seria — ${itens}.<br>Este mês <b>não muda</b> quando as vigências do custo fixo forem salvas.`;
+    if (!pago) html += `<div style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" onclick="cfDesfazerAjusteMes('${id}')">↺ Voltar aos valores do custo fixo</button></div>`;
+  } else if (pago) {
+    html += 'Mês já pago: não muda quando as vigências do custo fixo forem salvas.';
+  } else {
+    html += 'Se você alterar algo aqui, este mês fica marcado como <b style="color:#6d28d9">ajustado</b> e é preservado quando as vigências do custo fixo forem salvas. Para mudar vários meses de uma vez, edite as vigências no lançamento original.';
+  }
+  if (base) html += `<div style="margin-top:6px"><a href="#" onclick="closeModal('modal-lanc');editLancamento('${ref.paiId}');return false;" style="color:#6d28d9;font-weight:600">Abrir o custo fixo original →</a></div>`;
+  box.innerHTML = html;
+  box.style.display = '';
+}
+// Meses com mais de um lançamento deste custo fixo (sobras da versão antiga).
+function cfMesesDuplicados(paiId) {
+  const d = cfDadosDoLanc(paiId), base = db.lancamentos.find(x => x.id === paiId);
+  if (!d || !base) return [];
+  const cont = {};
+  const conta = x => { if (!x) return; const ym = (x.dtcompra || '').slice(0, 7); cont[ym] = (cont[ym] || 0) + 1; };
+  (d.gerados || []).forEach(g => conta(db.lancamentos.find(x => x.id === g.id)));
+  _cfOrfaos(base).forEach(conta);
+  return Object.keys(cont).filter(k => cont[k] > 1).sort();
 }
 
 // ── Interface do formulário ────────────────────────────────────────────
@@ -16801,6 +17018,10 @@ function renderCustosFixos() {
       <td style="text-align:center">
         <button class="btn btn-secondary btn-sm" onclick="verVigenciasCustoFixo('${i.lancId}')" title="Ver o histórico de vigências">${i.qtd} ▾</button>
         <div style="font-size:10px;color:#a8a29e;margin-top:3px">${(((cfDadosDoLanc(i.lancId)||{}).gerados)||[]).length + 1} mês(es)</div>
+        ${(() => { const n = (((cfDadosDoLanc(i.lancId)||{}).gerados)||[]).filter(cfMesAjustado).length;
+          return n ? `<div style="font-size:10px;color:#6d28d9;font-weight:700;margin-top:2px" title="Meses editados à mão: não mudam quando as vigências forem salvas">✎ ${n} ajustado(s)</div>` : ''; })()}
+        ${(() => { const dup = cfMesesDuplicados(i.lancId);
+          return dup.length ? `<div style="font-size:10px;color:#b91c1c;font-weight:700;margin-top:2px" title="Mais de um lançamento deste custo fixo no mesmo mês: ${dup.map(ym => ym.slice(5) + '/' + ym.slice(0,4)).join(', ')}. Confira em Lançamentos e exclua o que sobrar.">⚠ duplicado em ${dup.length} mês(es)</div>` : ''; })()}
       </td>
       <td class="actions">
         <button class="btn btn-secondary btn-sm" onclick="editLancamento('${i.lancId}')">Editar / Vigências</button>
@@ -16846,7 +17067,7 @@ function verVigenciasCustoFixo(lancId) {
 async function removerCustoFixo(lancId) {
   const l = db.lancamentos.find(x => x.id === lancId);
   if (!l) return;
-  if (!confirm('Tirar a marcação de Custo Fixo de "' + getFornNome(l.forn) + '"?\n\nAs vigências serão apagadas e os lançamentos dos outros meses que ainda NÃO foram pagos serão excluídos. O lançamento original e os meses já pagos continuam.')) return;
+  if (!confirm('Tirar a marcação de Custo Fixo de "' + getFornNome(l.forn) + '"?\n\nAs vigências serão apagadas e os lançamentos dos outros meses que ainda NÃO foram pagos serão excluídos. O lançamento original, os meses já pagos e os meses ajustados à mão continuam.')) return;
   await cfSincronizarRecorrencias(l, [], false);
   const ok = await cfSalvarNoBanco(lancId, false, []);
   renderLancamentos(); renderApagar();
