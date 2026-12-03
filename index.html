@@ -1259,6 +1259,133 @@ tr.cob-dia-vazio > td {
 #page-bancos .fb-logo-img { display:flex; align-items:center; justify-content:center; background:#f5f4f2; overflow:hidden; flex-shrink:0; }
 #page-bancos .fb-logo-nome { font-weight:800; color:#1c1917; line-height:1.15; }
 #page-bancos .fb-logo-sub { font-size:12px; color:#a8a29e; margin-top:3px; }
+
+/* ══════════ EXTRATO CLICÁVEL + CONFERÊNCIA DE BANCOS (cbx-*) ══════════ */
+.cxb-tab a.cbx-lnk, .cbx-lnk { cursor:pointer; text-decoration:none; border-radius:6px; padding:2px 6px; margin:-2px -6px; transition:background .12s, box-shadow .12s; display:inline-block; }
+.cxb-tab a.cbx-lnk:hover { background:#fff1e6; box-shadow:inset 0 0 0 1px #fdba74; }
+.cxb-tab td .cbx-dia-lnk { cursor:pointer; }
+.cxb-tab td .cbx-dia-lnk:hover .cxb-dia-n { background:#1c1917; color:#fff; }
+.cxb-tab tfoot a.cbx-lnk:hover { background:rgba(255,255,255,.12); box-shadow:none; }
+.cxb-kpi.cbx-click { cursor:pointer !important; }
+.cxb-kpi.cbx-click:hover b { text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; }
+.cbx-hint { font-size:11px; color:#a8a29e; margin:-6px 0 12px; display:flex; align-items:center; gap:6px; }
+.cbx-hint i { width:6px; height:6px; border-radius:50%; background:#ea580c; display:inline-block; }
+
+/* Modal do extrato */
+#modal-cb-extrato { z-index:190; }
+#modal-cb-extrato .modal.cbx-modal, .modal.cbx-modal { width:1180px; max-width:96vw; max-height:92vh; padding:0; overflow:hidden; display:flex; flex-direction:column; border-radius:18px; border:none; }
+.cbx-mhead { position:relative; padding:20px 24px 18px; color:#fff;
+  background:radial-gradient(700px 200px at 100% 0%, rgba(234,88,12,.38), transparent 60%), linear-gradient(125deg,#1c1917 0%,#292524 60%,#3b2418 100%); }
+.cbx-mhead-top { display:flex; align-items:center; gap:14px; }
+.cbx-mlogo { width:48px; height:48px; border-radius:13px; background:rgba(255,255,255,.95); display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden; flex-shrink:0; }
+.cbx-mlogo img { max-width:100%; max-height:100%; }
+.cbx-mtit { font-family:'Sora',sans-serif; font-size:19px; font-weight:800; letter-spacing:-.3px; line-height:1.2; }
+.cbx-msub { font-size:12px; color:#d6d3d1; margin-top:3px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.cbx-msub span.cbx-tag { background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12); padding:2px 9px; border-radius:20px; font-weight:700; font-size:11px; color:#fff; }
+.cbx-mclose { margin-left:auto; width:36px; height:36px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.06); color:#fff; cursor:pointer; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; transition:.15s; flex-shrink:0; }
+.cbx-mclose:hover { background:#ea580c; border-color:#ea580c; }
+.cbx-mkpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:16px; }
+.cbx-mkpi { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:10px 13px; }
+.cbx-mkpi span { display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:#a8a29e; }
+.cbx-mkpi b { display:block; font-family:'DM Mono',monospace; font-size:16px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
+.cbx-mkpi b.pos { color:#86efac; } .cbx-mkpi b.neg { color:#fca5a5; }
+.cbx-mbody { padding:16px 24px 8px; overflow:hidden; display:flex; flex-direction:column; flex:1; min-height:0; background:#fff; }
+.cbx-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.cbx-search { position:relative; flex:1; min-width:220px; }
+.cbx-search input { width:100%; height:38px; border:1px solid #e7e5e4; border-radius:10px; padding:0 12px 0 36px !important; font-size:13px; background:#fff; outline:none; transition:.15s; }
+.cbx-search input:focus { border-color:#ea580c; box-shadow:0 0 0 3px rgba(234,88,12,.12); }
+.cbx-search svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#a8a29e; pointer-events:none; }
+.cbx-tbl-wrap { overflow:auto; border:1px solid #ece9e5; border-radius:12px; flex:1; min-height:120px; }
+.cbx-tbl { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
+.cbx-tbl thead th { position:sticky; top:0; z-index:2; background:#faf9f7; text-align:left; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#78716c; padding:10px 12px; border-bottom:1px solid #ece9e5; white-space:nowrap; }
+.cbx-tbl th.r, .cbx-tbl td.r { text-align:right; }
+.cbx-tbl th.c, .cbx-tbl td.c { text-align:center; }
+.cbx-tbl td { padding:10px 12px; border-bottom:1px solid #f5f5f4; vertical-align:middle; color:#1c1917; }
+.cbx-tbl tbody tr.cbx-row:hover td { background:#fffaf5; }
+.cbx-tbl td.mono { font-family:'DM Mono',monospace; font-size:12.5px; white-space:nowrap; }
+.cbx-tbl .pos { color:#16a34a; } .cbx-tbl .neg { color:#dc2626; } .cbx-tbl .z { color:#d6d3d1; }
+.cbx-tbl .cbx-val { font-family:'DM Mono',monospace; font-weight:700; font-size:13px; white-space:nowrap; }
+.cbx-desc b { font-weight:700; color:#1c1917; display:block; max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cbx-desc small { display:block; font-size:11.5px; color:#a8a29e; margin-top:2px; max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cbx-data { display:flex; flex-direction:column; line-height:1.2; }
+.cbx-data b { font-family:'DM Mono',monospace; font-size:12.5px; font-weight:700; }
+.cbx-data small { font-size:10.5px; color:#a8a29e; font-weight:600; }
+.cbx-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
+.cbx-badge i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.cbx-badge.rec { background:#ecfdf3; color:#15803d; }
+.cbx-badge.des { background:#fef2f2; color:#b91c1c; }
+.cbx-badge.trf { background:#eff6ff; color:#1d4ed8; }
+.cbx-badge.out { background:#f5f5f4; color:#57534e; }
+.cbx-chip { display:inline-block; padding:2px 8px; border-radius:6px; background:#f5f5f4; color:#57534e; font-size:11px; font-weight:600; white-space:nowrap; max-width:150px; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
+.cbx-chip.warn { background:#fef2f2; color:#b91c1c; }
+.cbx-acts { display:flex; gap:4px; justify-content:flex-end; }
+.cbx-ab { width:30px; height:30px; border-radius:8px; border:1px solid #ece9e5; background:#fff; color:#78716c; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; transition:.12s; }
+.cbx-ab svg { width:14px; height:14px; }
+.cbx-ab:hover { background:#1c1917; border-color:#1c1917; color:#fff; }
+.cbx-ab.est:hover { background:#d97706; border-color:#d97706; }
+.cbx-ab.del:hover { background:#dc2626; border-color:#dc2626; }
+body.sem-editar .cbx-ab.edt, body.sem-estornar .cbx-ab.est, body.sem-excluir .cbx-ab.del { display:none !important; }
+.cbx-mfoot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 24px 16px; background:#fff; border-top:1px solid #f5f5f4; flex-wrap:wrap; }
+.cbx-mfoot-info { font-size:12px; color:#78716c; }
+.cbx-mfoot-info b { font-family:'DM Mono',monospace; color:#1c1917; }
+.cbx-vazio { text-align:center; padding:44px 20px; color:#a8a29e; }
+.cbx-vazio div { font-size:30px; margin-bottom:6px; }
+.cbx-nota { font-size:11px; color:#a8a29e; margin-top:8px; }
+.cbx-tbl tr.cbx-dayrow td { background:#faf9f7; padding:7px 12px; font-size:11.5px; font-weight:800; color:#57534e; border-bottom:1px solid #ece9e5; position:sticky; top:37px; z-index:1; }
+.cbx-tbl tr.cbx-dayrow td .cbx-dr { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.cbx-tbl tr.cbx-dayrow td .cbx-dr span { font-family:'DM Mono',monospace; font-weight:600; color:#78716c; }
+.cbx-tbl tr.cbx-dayrow.hoje td { background:#fff7ed; color:#c2410c; }
+.cbx-tbl tfoot td { position:sticky; bottom:0; background:#1c1917; color:#fff; font-weight:700; padding:11px 12px; font-family:'DM Mono',monospace; font-size:12.5px; white-space:nowrap; }
+.cbx-tbl tfoot td:first-child { font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+.cbx-tbl tfoot .pos { color:#86efac; } .cbx-tbl tfoot .neg { color:#fca5a5; }
+.cbx-mais { display:block; margin:12px auto 4px; }
+
+/* Confirmação */
+#modal-cb-confirm, #modal-cb-transf { z-index:260; }
+.cbx-conf { width:460px; padding:0; overflow:hidden; border-radius:16px; }
+.cbx-conf-b { padding:24px 24px 8px; display:flex; gap:14px; }
+.cbx-conf-ic { width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#fef2f2; color:#dc2626; }
+.cbx-conf-ic.warn { background:#fffbeb; color:#d97706; }
+.cbx-conf-ic svg { width:22px; height:22px; }
+.cbx-conf h3 { font-family:'Sora',sans-serif; font-size:16px; font-weight:800; margin:0 0 6px; color:#1c1917; }
+.cbx-conf p { font-size:13px; color:#57534e; margin:0; line-height:1.5; }
+.cbx-conf-det { margin-top:12px; background:#faf9f7; border:1px solid #f0eeeb; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#44403c; }
+.cbx-conf-det div { display:flex; justify-content:space-between; gap:12px; padding:2px 0; }
+.cbx-conf-det div span { color:#a8a29e; }
+.cbx-conf-det div b { font-weight:700; text-align:right; }
+.cbx-conf-aviso { margin-top:10px; font-size:12px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; }
+.cbx-conf-f { display:flex; justify-content:flex-end; gap:8px; padding:16px 24px 20px; }
+
+/* Página Conferência */
+#page-conferencia-bancos .cxb-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+#page-conferencia-bancos .page-title { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; letter-spacing:-.4px; color:#1c1917; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.cbx-filtros-card { background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:14px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }
+.cbx-filtros-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.cbx-limpar { height:38px; padding:0 14px; border-radius:10px; border:1px dashed #d6d3d1; background:transparent; color:#78716c; font-weight:700; font-size:12px; cursor:pointer; font-family:inherit; }
+.cbx-limpar:hover { border-color:#ea580c; color:#ea580c; }
+.cbx-quick { display:flex; gap:6px; flex-wrap:wrap; }
+.cbx-quick button { height:30px; padding:0 11px; border-radius:20px; border:1px solid #ece9e5; background:#fff; font-size:11.5px; font-weight:700; color:#57534e; cursor:pointer; font-family:inherit; }
+.cbx-quick button:hover { border-color:#ea580c; color:#ea580c; }
+.cbx-banner { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:12px 16px; margin-bottom:14px; }
+.cbx-banner .cbx-mlogo { background:#f5f4f2; }
+.cbx-banner .t { font-weight:800; font-size:15px; color:#1c1917; }
+.cbx-banner .s { font-size:12px; color:#a8a29e; margin-top:2px; }
+.cbx-banner .p { margin-left:auto; text-align:right; }
+.cbx-banner .p span { display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#a8a29e; }
+.cbx-banner .p b { font-family:'Sora',sans-serif; font-size:15px; color:#1c1917; }
+.cbx-kpis6 { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.cbx-kpis6 .cxb-kpi { cursor:default; }
+.cbx-kpis6 .cxb-kpi.cbx-click { cursor:pointer; }
+@media (max-width:1200px) { .cbx-kpis6 { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:700px) { .cbx-kpis6 { grid-template-columns:repeat(2,minmax(0,1fr)); } .cbx-mkpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.cbx-res-card { background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:16px 18px; margin-bottom:14px; }
+.cbx-res-tbl td:first-child { font-family:'Plus Jakarta Sans',sans-serif; }
+.cbx-res-tbl tbody tr { cursor:pointer; }
+.cbx-res-tbl .cbx-cdot { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:8px; vertical-align:middle; }
+.cbx-main-card { background:#fff; border:1px solid #ece9e5; border-radius:16px; padding:16px 18px; }
+.cbx-main-card .cbx-tbl-wrap { max-height:640px; }
+.cbx-sec-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.cbx-aviso-saldo { font-size:11.5px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 10px; }
 </style>
 </head>
 <body>
@@ -1352,6 +1479,10 @@ tr.cob-dia-vazio > td {
         <div class="nav-sub-item" onclick="showPage('bancos')" id="nav-bancos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           Bancos / Caixas
+        </div>
+        <div class="nav-sub-item" onclick="showPage('conferencia-bancos')" id="nav-conferencia-bancos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Conferência de Bancos
         </div>
         <div class="nav-sub-item" onclick="showPage('transferencias')" id="nav-transferencias">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -2863,6 +2994,7 @@ tr.cob-dia-vazio > td {
         </div>
         <div class="cxb-head-acts">
           <button class="btn btn-secondary" id="btn-corrigir-orfaos" style="display:none" onclick="abrirCorrigirContasExcluidas()" title="Coloca uma conta em todos os lançamentos cuja conta foi excluída">🔧 Corrigir lançamentos com conta excluída</button>
+          <button class="cxb-btn-sec" onclick="cbIrConferencia()" title="Conferir receitas e despesas por conta e período"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Conferência</button>
           <button class="cxb-btn-sec" onclick="abrirNovaTransferencia()" title="Transferir entre contas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></svg> Transferir</button>
           <button class="btn-novo" id="btn-novo-bnk" onclick="toggleFormPanel('form-bnk',this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova conta
@@ -2939,6 +3071,88 @@ tr.cob-dia-vazio > td {
           </div>
         </div>
         <div id="fluxo-banco-wrap"></div>
+      </div>
+    </div>
+
+
+    <!-- ══ CONFERÊNCIA DE BANCOS ══ -->
+    <div class="page" id="page-conferencia-bancos">
+      <div class="cxb-head">
+        <div>
+          <div class="page-title">Conferência de Bancos <span class="cxb-pill"><i></i>Receitas e despesas juntas</span></div>
+          <div class="page-sub" style="margin-bottom:0">Confira, linha a linha, tudo o que entrou e saiu de cada conta — com saldo corrido para bater com o extrato do banco</div>
+        </div>
+        <div class="cxb-head-acts">
+          <button class="cxb-btn-sec" onclick="showPage('bancos')" title="Voltar para Bancos / Caixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Bancos</button>
+          <button class="cxb-btn-sec" onclick="cbExportarConferencia()" title="Baixar a lista filtrada para abrir no Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Exportar</button>
+          <button class="cxb-btn-sec" onclick="cbImprimirConferencia()" title="Imprimir ou salvar em PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
+        </div>
+      </div>
+
+      <div class="cbx-filtros-card">
+        <div class="cbx-filtros-row">
+          <div class="cxb-sel"><label for="cbf-banco">Conta</label>
+            <select id="cbf-banco" onchange="cbFiltroMudou()"><option value="">Todas as contas</option></select>
+          </div>
+          <div class="cxb-sel"><label for="cbf-ano">Ano</label>
+            <select id="cbf-ano" onchange="cbFiltroMudou()"><option value="">Todos</option></select>
+          </div>
+          <div class="cxb-sel"><label for="cbf-mes">Mês</label>
+            <select id="cbf-mes" onchange="cbFiltroMudou()">
+              <option value="">Todos</option>
+              <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+              <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+              <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+              <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="cxb-sel"><label for="cbf-dia">Dia</label>
+            <select id="cbf-dia" onchange="cbFiltroMudou()"><option value="">Todos</option></select>
+          </div>
+          <div class="cxb-seg" id="cbf-tipo">
+            <button type="button" data-t="todos" class="on" onclick="cbSetTipo('todos')">Todos</button>
+            <button type="button" data-t="rec" onclick="cbSetTipo('rec')">Receitas</button>
+            <button type="button" data-t="des" onclick="cbSetTipo('des')">Despesas</button>
+            <button type="button" data-t="trf" onclick="cbSetTipo('trf')">Transferências</button>
+          </div>
+        </div>
+        <div class="cbx-filtros-row">
+          <div class="cbx-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="cbf-busca" type="search" placeholder="Buscar por cliente, fornecedor, item, categoria, NF, forma ou valor..." oninput="cbBuscaMudou()" />
+          </div>
+          <div class="cxb-sel"><label for="cbf-forma">Forma</label>
+            <select id="cbf-forma" onchange="cbFiltroMudou()"><option value="">Todas</option></select>
+          </div>
+          <div class="cxb-seg" id="cbf-ordem" title="Ordem das linhas">
+            <button type="button" data-o="asc" class="on" onclick="cbSetOrdem('asc')">Mais antigos</button>
+            <button type="button" data-o="desc" onclick="cbSetOrdem('desc')">Mais recentes</button>
+          </div>
+          <button type="button" class="cbx-limpar" onclick="cbLimparFiltros()">Limpar filtros</button>
+        </div>
+        <div class="cbx-quick">
+          <button type="button" onclick="cbAtalho('hoje')">Hoje</button>
+          <button type="button" onclick="cbAtalho('ontem')">Ontem</button>
+          <button type="button" onclick="cbAtalho('mes')">Mês atual</button>
+          <button type="button" onclick="cbAtalho('mesant')">Mês anterior</button>
+          <button type="button" onclick="cbAtalho('ano')">Ano atual</button>
+          <button type="button" onclick="cbAtalho('tudo')">Todo o período</button>
+        </div>
+      </div>
+
+      <div id="cb-banner"></div>
+      <div id="cb-kpis" class="cbx-kpis6"></div>
+      <div id="cb-resumo"></div>
+
+      <div class="cbx-main-card">
+        <div class="cbx-sec-row">
+          <div>
+            <div class="cxb-sec-tit">Movimentação <small id="cb-qtd"></small></div>
+            <div class="cxb-sec-sub">Somente o que já foi efetivamente pago/recebido, pela data da baixa</div>
+          </div>
+          <div id="cb-aviso-saldo"></div>
+        </div>
+        <div id="cb-lista"></div>
       </div>
     </div>
 
@@ -3862,6 +4076,87 @@ tr.cob-dia-vazio > td {
 </div>
 
 <!-- ══ MODAL: LANÇAMENTOS DO DIA (Fluxo de Caixa Diário) ══ -->
+
+<!-- ══ MODAL: EXTRATO DA CONTA (lançamentos por trás dos números) ══ -->
+<div class="modal-overlay" id="modal-cb-extrato">
+  <div class="modal cbx-modal">
+    <div class="cbx-mhead">
+      <div class="cbx-mhead-top">
+        <div class="cbx-mlogo" id="cbx-m-logo">🏦</div>
+        <div style="min-width:0">
+          <div class="cbx-mtit" id="cbx-m-tit">Extrato</div>
+          <div class="cbx-msub" id="cbx-m-sub"></div>
+        </div>
+        <button class="cbx-mclose" onclick="cbFecharExtrato()" title="Fechar">✕</button>
+      </div>
+      <div class="cbx-mkpis" id="cbx-m-kpis"></div>
+    </div>
+    <div class="cbx-mbody">
+      <div class="cbx-toolbar">
+        <div class="cbx-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="cbx-m-busca" type="search" placeholder="Buscar nesta lista..." oninput="cbRenderExtrato()" />
+        </div>
+        <div class="cxb-seg" id="cbx-m-tipo">
+          <button type="button" data-t="todos" class="on" onclick="cbExtratoTipo('todos')">Todos</button>
+          <button type="button" data-t="ent" onclick="cbExtratoTipo('ent')">Entradas</button>
+          <button type="button" data-t="sai" onclick="cbExtratoTipo('sai')">Saídas</button>
+          <button type="button" data-t="trf" onclick="cbExtratoTipo('trf')">Transferências</button>
+        </div>
+      </div>
+      <div class="cbx-tbl-wrap" id="cbx-m-lista"></div>
+      <div class="cbx-nota" id="cbx-m-nota"></div>
+    </div>
+    <div class="cbx-mfoot">
+      <div class="cbx-mfoot-info" id="cbx-m-info"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="cbExportarExtrato()">Exportar</button>
+        <button class="btn btn-secondary" onclick="cbExtratoParaConferencia()">Abrir na Conferência</button>
+        <button class="btn btn-primary" onclick="cbFecharExtrato()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CONFIRMAÇÃO (excluir / estornar) ══ -->
+<div class="modal-overlay" id="modal-cb-confirm">
+  <div class="modal cbx-conf">
+    <div class="cbx-conf-b">
+      <div class="cbx-conf-ic" id="cbc-ic"></div>
+      <div style="flex:1;min-width:0">
+        <h3 id="cbc-tit">Confirmar</h3>
+        <p id="cbc-msg"></p>
+        <div id="cbc-det"></div>
+      </div>
+    </div>
+    <div class="cbx-conf-f">
+      <button class="btn btn-secondary" onclick="cbConfirmResp(false)">Cancelar</button>
+      <button class="btn btn-danger" id="cbc-ok" onclick="cbConfirmResp(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: EDITAR TRANSFERÊNCIA ══ -->
+<div class="modal-overlay" id="modal-cb-transf">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">Editar transferência</div>
+    <input type="hidden" id="cbt-id" />
+    <div class="grid2">
+      <div class="form-group"><label>Conta de origem *</label><select id="cbt-origem"></select></div>
+      <div class="form-group"><label>Conta de destino *</label><select id="cbt-destino"></select></div>
+    </div>
+    <div class="grid2">
+      <div class="form-group"><label>Data *</label><input id="cbt-data" type="date" /></div>
+      <div class="form-group"><label>Valor (R$) *</label><input id="cbt-valor" type="number" step="0.01" min="0" /></div>
+    </div>
+    <div class="form-group"><label>Observação</label><input id="cbt-obs" type="text" /></div>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-cb-transf')">Cancelar</button>
+      <button class="btn btn-primary" onclick="cbSalvarTransf()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-fd-detalhe">
   <div class="modal" style="width:780px;">
     <div class="modal-title" id="fd-det-titulo">Lançamentos do dia</div>
@@ -4560,6 +4855,7 @@ function paginaOculta(p) { return PAGINAS_OCULTAS.includes(p); }
 const PAGES_CONFIG = [
   { id:'dashboard',         label:'Dashboard',           grupo:'geral'   },
   { id:'bancos',            label:'Bancos / Caixas',     grupo:'pagar'   },
+  { id:'conferencia-bancos',label:'Conferência de Bancos', grupo:'pagar' },
   { id:'transferencias',    label:'Transferência entre Contas', grupo:'pagar' },
   { id:'fluxo-futuro',      label:'Fluxo de Caixa Futuro',grupo:'pagar'  },
   { id:'fluxo-diario',      label:'Fluxo de Caixa Diário',grupo:'geral'  },
@@ -5322,7 +5618,7 @@ function showPage(p) {
   }
   if (p !== 'usuarios' && p !== 'empresas' && currentUser && currentUser.role !== 'admin') {
     const allowed = currentUser.pages || [];
-    if (!allowed.includes(p)) { alert('Acesso não permitido para seu perfil.'); return; }
+    if (!_cbPagLib(allowed, p)) { alert('Acesso não permitido para seu perfil.'); return; }
   }
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.nav-item, .nav-sub-item').forEach(el => el.classList.remove('active'));
@@ -5336,6 +5632,7 @@ function showPage(p) {
   if (p === 'pagas')          renderPagas();
   if (p === 'custos-fixos')   renderCustosFixos();
   if (p === 'bancos')         { renderBancos(); renderFluxoBancoDiario(); }
+  if (p === 'conferencia-bancos') renderConferenciaBancos();
   if (p === 'transferencias') { populateTransfSelects(); renderTransferencias(); }
   if (p === 'fluxo-futuro')   renderFluxoFuturo();
   if (p === 'fluxo-diario')   renderFluxoDiario(true);
@@ -5365,7 +5662,7 @@ function showPage(p) {
 // quando todos os dados em memória foram recarregados.
 function renderPaginaAtual() {
   const p = _paginaAtual || 'dashboard';
-  if (currentUser && currentUser.role !== 'admin' && !(currentUser.pages || []).includes(p)) { applyNavPermissions(); return; }
+  if (currentUser && currentUser.role !== 'admin' && !_cbPagLib(currentUser.pages || [], p)) { applyNavPermissions(); return; }
   const nav = document.getElementById('nav-' + p) || document.getElementById('nav-item-' + p);
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   const pg = document.getElementById('page-' + p);
@@ -5377,6 +5674,7 @@ function renderPaginaAtual() {
   if (p === 'pagas')          renderPagas();
   if (p === 'custos-fixos')   renderCustosFixos();
   if (p === 'bancos')         { renderBancos(); renderFluxoBancoDiario(); }
+  if (p === 'conferencia-bancos') renderConferenciaBancos();
   if (p === 'transferencias') { populateTransfSelects(); renderTransferencias(); }
   if (p === 'fluxo-futuro')   renderFluxoFuturo();
   if (p === 'fluxo-diario')   renderFluxoDiario(true);
@@ -10633,7 +10931,7 @@ function applyNavPermissions() {
     if (paginaOculta(pg)) { item.style.display = 'none'; return; }
     if (pg === 'usuarios' || pg === 'empresas') return;
     if (isAdmin) { item.style.display = ''; return; }
-    item.style.display = allowed.includes(pg) ? '' : 'none';
+    item.style.display = _cbPagLib(allowed, pg) ? '' : 'none';
   });
   // Ocultar cabeçalho do grupo se todos os itens estiverem ocultos
   ['grp-pagar','grp-receber','grp-dfc','grp-dre'].forEach(grpId => {
@@ -14252,10 +14550,10 @@ function renderFluxoBancoDiario() {
     const cls = [isToday ? 'hoje' : '', futuro ? 'fut' : '', (dow === 0 || dow === 6) ? 'fds' : ''].filter(Boolean).join(' ');
     const diaHtml = `<span class="cxb-dia"><span class="cxb-dia-n">${String(d).padStart(2, '0')}</span><span class="cxb-dia-w">${semana[dow]}</span>${isToday ? '<span class="cxb-hoje-tag">HOJE</span>' : ''}${n ? `<span style="font-size:11px;color:#a8a29e">${n} lanç.</span>` : ''}</span>`;
     linhas.push(`<tr class="${cls}">
-      <td>${diaHtml}</td>
-      <td>${entrada > 0.005 ? `<span class="pos">+ ${fmtBRL(entrada)}</span>` : '<span class="z">—</span>'}</td>
-      <td>${saida > 0.005 ? `<span class="neg">− ${fmtBRL(saida)}</span>` : '<span class="z">—</span>'}</td>
-      <td>${Math.abs(entrada - saida) > 0.005 ? `<span class="${entrada - saida >= 0 ? 'pos' : 'neg'}">${bkSinal(entrada - saida)}</span>` : '<span class="z">—</span>'}</td>
+      <td>${n ? `<span class="cbx-dia-lnk" onclick="cbExtratoFluxo(${d},'todos')" title="Ver todos os lançamentos do dia">${diaHtml}</span>` : diaHtml}</td>
+      <td>${entrada > 0.005 ? `<a class="cbx-lnk pos" onclick="cbExtratoFluxo(${d},'ent')" title="Ver as entradas do dia">+ ${fmtBRL(entrada)}</a>` : '<span class="z">—</span>'}</td>
+      <td>${saida > 0.005 ? `<a class="cbx-lnk neg" onclick="cbExtratoFluxo(${d},'sai')" title="Ver as saídas do dia">− ${fmtBRL(saida)}</a>` : '<span class="z">—</span>'}</td>
+      <td>${Math.abs(entrada - saida) > 0.005 ? `<a class="cbx-lnk ${entrada - saida >= 0 ? 'pos' : 'neg'}" onclick="cbExtratoFluxo(${d},'todos')" title="Ver todos os lançamentos do dia">${bkSinal(entrada - saida)}</a>` : '<span class="z">—</span>'}</td>
       <td class="saldo ${futuro ? '' : (saldoAcum >= 0 ? '' : 'neg')}">${fmtBRL(saldoAcum)}</td>
     </tr>`);
   }
@@ -14264,21 +14562,22 @@ function renderFluxoBancoDiario() {
   const nomeBanco = bancoSel ? getBancoNome(bancoSel) : 'Todas as contas';
   const res = totalEntradas - totalSaidas;
   const kpi = (lbl, val, sub, cor, onclick, dest) =>
-    `<div class="cxb-kpi ${dest ? 'dest' : ''}" style="--c:${cor};cursor:default"><span>${lbl}</span><b>${val}</b><small>${sub}</small></div>`;
+    `<div class="cxb-kpi cbx-click ${dest ? 'dest' : ''}" style="--c:${cor}" onclick="${onclick}" title="Clique para ver os lançamentos"><span>${lbl}</span><b>${val}</b><small>${sub}</small></div>`;
 
   wrap.innerHTML = `
     <div class="cxb-kpis">
-      ${kpi('Saldo inicial', fmtBRL(saldoInicialMes), `em 01/${mesStr}/${ano}`, '#57534e', 'bxFluxoMes()')}
-      ${kpi('Entradas', '+ ' + fmtBRL(totalEntradas), maiorE.d ? `maior: dia ${String(maiorE.d).padStart(2, '0')} · ${fmtBRL(maiorE.v)}` : 'sem entradas', '#16a34a', "bxFluxoMes('ET')")}
-      ${kpi('Saídas', '− ' + fmtBRL(totalSaidas), maiorS.d ? `maior: dia ${String(maiorS.d).padStart(2, '0')} · ${fmtBRL(maiorS.v)}` : 'sem saídas', '#dc2626', "bxFluxoMes('ST')")}
-      ${kpi('Resultado do mês', bkSinal(res), `${diasMov} dia${diasMov === 1 ? '' : 's'} com movimento`, res >= 0 ? '#16a34a' : '#dc2626', 'bxFluxoMes()')}
-      ${kpi('Saldo final', fmtBRL(saldoAcum), menorSaldo.d ? `mínimo: ${fmtBRL(menorSaldo.v)} (dia ${String(menorSaldo.d).padStart(2, '0')})` : _bkEsc(nomeBanco), saldoAcum >= 0 ? '#ea580c' : '#dc2626', 'bxFluxoMes()', true)}
+      ${kpi('Saldo inicial', fmtBRL(saldoInicialMes), `em 01/${mesStr}/${ano}`, '#57534e', "cbExtratoFluxo(0,'todos')")}
+      ${kpi('Entradas', '+ ' + fmtBRL(totalEntradas), maiorE.d ? `maior: dia ${String(maiorE.d).padStart(2, '0')} · ${fmtBRL(maiorE.v)}` : 'sem entradas', '#16a34a', "cbExtratoFluxo(0,'ent')")}
+      ${kpi('Saídas', '− ' + fmtBRL(totalSaidas), maiorS.d ? `maior: dia ${String(maiorS.d).padStart(2, '0')} · ${fmtBRL(maiorS.v)}` : 'sem saídas', '#dc2626', "cbExtratoFluxo(0,'sai')")}
+      ${kpi('Resultado do mês', bkSinal(res), `${diasMov} dia${diasMov === 1 ? '' : 's'} com movimento`, res >= 0 ? '#16a34a' : '#dc2626', "cbExtratoFluxo(0,'todos')")}
+      ${kpi('Saldo final', fmtBRL(saldoAcum), menorSaldo.d ? `mínimo: ${fmtBRL(menorSaldo.v)} (dia ${String(menorSaldo.d).padStart(2, '0')})` : _bkEsc(nomeBanco), saldoAcum >= 0 ? '#ea580c' : '#dc2626', "cbExtratoFluxo(0,'todos')", true)}
     </div>
+    <div class="cbx-hint"><i></i>Clique em qualquer valor ou dia para abrir os lançamentos — com opção de editar, estornar ou excluir.</div>
     <div class="cxb-tab-wrap">
       <table class="cxb-tab">
         <thead><tr><th>Dia</th><th>Entradas</th><th>Saídas</th><th>Saldo do dia</th><th>Saldo acumulado</th></tr></thead>
         <tbody>${linhas.join('')}</tbody>
-        <tfoot><tr><td>Total do mês · ${_bkEsc(nomeBanco)}</td><td class="pos">+ ${fmtBRL(totalEntradas)}</td><td class="neg">− ${fmtBRL(totalSaidas)}</td><td class="${res >= 0 ? 'pos' : 'neg'}">${bkSinal(res)}</td><td>${fmtBRL(saldoAcum)}</td></tr></tfoot>
+        <tfoot><tr><td>Total do mês · ${_bkEsc(nomeBanco)}</td><td class="pos"><a class="cbx-lnk" onclick="cbExtratoFluxo(0,'ent')">+ ${fmtBRL(totalEntradas)}</a></td><td class="neg"><a class="cbx-lnk" onclick="cbExtratoFluxo(0,'sai')">− ${fmtBRL(totalSaidas)}</a></td><td class="${res >= 0 ? 'pos' : 'neg'}"><a class="cbx-lnk" onclick="cbExtratoFluxo(0,'todos')">${bkSinal(res)}</a></td><td>${fmtBRL(saldoAcum)}</td></tr></tfoot>
       </table>
     </div>`;
 
@@ -14506,13 +14805,14 @@ function renderBancos() {
       </div>
       <div class="cxb-share"><div class="cxb-share-bar"><i style="width:${pct.toFixed(1)}%"></i></div><b>${pct.toFixed(1)}%</b> do total</div>
       <div class="cxb-mes">
-        <div class="e" onclick="bkVerFluxo('${id}')" title="Ver no fluxo diário"><span>Entradas ${mesNome}</span><b>+ ${fmtBRL(c.ent)}</b></div>
-        <div class="s" onclick="bkVerFluxo('${id}')" title="Ver no fluxo diário"><span>Saídas ${mesNome}</span><b>− ${fmtBRL(c.sai)}</b></div>
+        <div class="e" onclick="cbExtratoConta('${id}','ent')" title="Ver os lançamentos de entrada do mês"><span>Entradas ${mesNome}</span><b>+ ${fmtBRL(c.ent)}</b></div>
+        <div class="s" onclick="cbExtratoConta('${id}','sai')" title="Ver os lançamentos de saída do mês"><span>Saídas ${mesNome}</span><b>− ${fmtBRL(c.sai)}</b></div>
       </div>
       <div class="cxb-foot">
         <div class="cxb-ult">Último mov.: ${ultTxt}</div>
         <div class="cxb-acts">
           ${custodia ? `<button class="cxb-ic chq" onclick="abrirChequesSaldoInicial('${id}')" title="Lançar cheques que já estavam em mãos">${BK_IC.chq}</button>` : ''}
+          <button class="cxb-ic" onclick="cbExtratoConta('${id}','todos')" title="Extrato do mês (editar / excluir lançamentos)">${BK_IC.ext}</button>
           <button class="cxb-ic" onclick="bkVerFluxo('${id}')" title="Fluxo diário desta conta">${BK_IC.flx}</button>
           <button class="cxb-ic" onclick="editBanco('${id}')" title="Editar">${BK_IC.edt}</button>
           <button class="cxb-ic del" onclick="deleteBanco('${id}')" title="Excluir">${BK_IC.del}</button>
@@ -19694,6 +19994,824 @@ function imprimirFluxoDiario() {
   setTimeout(() => win.print(), 350);
 }
 
+
+
+// ══════════════════════════════════════════════════════════════════════
+// EXTRATO CLICÁVEL (Bancos / Caixas) + CONFERÊNCIA DE BANCOS
+// ----------------------------------------------------------------------
+// • Na tela de Bancos, todo número do fluxo diário (dia, entradas, saídas,
+//   saldo do dia, KPIs e totais) e as entradas/saídas de cada conta abrem o
+//   "Extrato" com os lançamentos que formam aquele valor — com editar,
+//   estornar a baixa e excluir.
+// • A tela "Conferência de Bancos" mostra receitas, despesas e
+//   transferências juntas, filtradas por conta, ano, mês e dia (cada um com
+//   a opção "Todos"), com saldo corrido para bater com o extrato do banco.
+// Os critérios são os mesmos do Fluxo de Caixa Diário: só entra o que já foi
+// pago/recebido, pela data da baixa, na conta informada.
+// ══════════════════════════════════════════════════════════════════════
+const CB_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const CB_IC = {
+  edt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  est: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+};
+const _cbPad = n => String(n).padStart(2, '0');
+const _cbNorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const _cbDow = d => CB_SEMANA[new Date(d + 'T12:00:00').getDay()];
+
+// Libera a Conferência para quem já tem acesso à tela de Bancos
+function _cbPagLib(allowed, p) {
+  allowed = allowed || [];
+  return allowed.includes(p) || (p === 'conferencia-bancos' && allowed.includes('bancos'));
+}
+
+// ── Base de dados: todos os movimentos efetivados, já normalizados ───────
+function cbMovimentos() {
+  const out = [];
+  const lrMap = new Map((db.lancreceber || []).map(l => [l.id, l]));
+  const lpMap = new Map((db.lancamentos || []).map(l => [l.id, l]));
+  getParcelasReceber(true).forEach(p => {
+    if (!p.dtrecebido) return;
+    const l = lrMap.get(p.lancId) || {};
+    out.push({
+      k: 'rec', data: p.dtrecebido, banco: p.banco || '', valor: (p.valParc || 0),
+      quem: p.cliente ? getClienteNome(p.cliente) : 'Sem cliente informado',
+      item: p.prod ? getProdVendaNome(p.prod) : '', cat: p.catId ? getDreCatNome(p.catId) : '',
+      forma: p.tipoPag || '', nf: p.nf || '', obs: l.obs || '',
+      parc: p.totalParc > 1 ? `${p.parcIdx}/${p.totalParc}` : '',
+      tab: 'receber', id: p.lancId, parcIdx: p.parcIdx || 1, totalParc: p.totalParc || 1, venc: p.venc
+    });
+  });
+  getParcelas(true).forEach(p => {
+    if (!p.dtpago) return;
+    const l = lpMap.get(p.lancId) || {};
+    out.push({
+      k: 'des', data: p.dtpago, banco: p.banco || '', valor: -(p.valParc || 0),
+      quem: p.forn ? getFornNome(p.forn) : 'Sem fornecedor informado',
+      item: p.prod ? getProdNome(p.prod) : '', cat: p.catId ? getDreCatNome(p.catId) : '',
+      forma: p.tipoPag || '', nf: p.nf || '', obs: l.obs || '',
+      parc: p.totalParc > 1 ? `${p.parcIdx}/${p.totalParc}` : '',
+      tab: 'pagar', id: p.lancId, parcIdx: p.parcIdx || 1, totalParc: p.totalParc || 1, venc: p.venc
+    });
+  });
+  (db.transferencias || []).forEach(t => {
+    if (!t.data) return;
+    if (t.origem) out.push({ k: 'trf', data: t.data, banco: t.origem, valor: -(t.valor || 0),
+      quem: 'Transferência para ' + getBancoNome(t.destino), item: '', cat: 'Transferência entre contas',
+      forma: '', nf: '', obs: t.obs || '', parc: '', tab: 'transf', id: t.id });
+    if (t.destino) out.push({ k: 'trf', data: t.data, banco: t.destino, valor: (t.valor || 0),
+      quem: 'Transferência de ' + getBancoNome(t.origem), item: '', cat: 'Transferência entre contas',
+      forma: '', nf: '', obs: t.obs || '', parc: '', tab: 'transf', id: t.id });
+  });
+  (db.conta_terceiros || []).forEach(e => {
+    if (!e.banco || !e.caixa || !e.data) return;
+    out.push({ k: 'out', data: e.data, banco: e.banco, valor: Number(e.caixa) || 0,
+      quem: e.descricao || e.desc || e.obs || 'Movimento com cliente/fornecedor', item: '', cat: 'Conta de terceiros',
+      forma: '', nf: '', obs: '', parc: '', tab: null, id: e.id });
+  });
+  return out;
+}
+
+function _cbBancoSet() { return new Set((db.bancos || []).map(b => b.id)); }
+function cbBancoOk(banco, filtro, set) {
+  if (!filtro) return set.has(banco);                       // todas as contas cadastradas
+  if (filtro === '__sem_banco__') return !banco;
+  if (filtro === '__excluida__') return !!banco && !set.has(banco);
+  return banco === filtro;
+}
+// Saldo das contas no início do dia "ini" (null = desde o começo)
+function cbSaldoAntes(bancoIds, ini, movs) {
+  let s = (db.bancos || []).filter(b => bancoIds.has(b.id)).reduce((t, b) => t + (b.saldo_inicial || 0)
+    + (typeof chqSaldoInicialDoBanco === 'function' ? chqSaldoInicialDoBanco(b.id) : 0), 0);
+  if (ini) movs.forEach(m => { if (bancoIds.has(m.banco) && m.data < ini) s += m.valor; });
+  return s;
+}
+function cbOrdenar(lista) {
+  const ordemK = { rec: 0, out: 1, trf: 2, des: 3 };
+  return lista.sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1
+    : (ordemK[a.k] - ordemK[b.k]) || (b.valor - a.valor));
+}
+function cbBusca(m, termo) {
+  if (!termo) return true;
+  const hay = _cbNorm([m.quem, m.item, m.cat, m.forma, m.nf ? 'nf ' + m.nf : '', m.obs, m.parc,
+    getBancoNome(m.banco), fmtBRL(Math.abs(m.valor)), fmtDate(m.data), cbTipoLabel(m)].join(' | '));
+  return _cbNorm(termo).split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+}
+function cbTipoLabel(m) {
+  if (m.k === 'rec') return 'Receita';
+  if (m.k === 'des') return 'Despesa';
+  if (m.k === 'trf') return m.valor >= 0 ? 'Transf. entrada' : 'Transf. saída';
+  return m.valor >= 0 ? 'Outra entrada' : 'Outra saída';
+}
+function cbBadge(m) {
+  const cls = m.k === 'rec' ? 'rec' : m.k === 'des' ? 'des' : m.k === 'trf' ? 'trf' : 'out';
+  return `<span class="cbx-badge ${cls}"><i></i>${cbTipoLabel(m)}</span>`;
+}
+function cbContaChip(id) {
+  if (!id) return '<span class="cbx-chip warn">Sem conta</span>';
+  const b = (db.bancos || []).find(x => x.id === id);
+  if (!b) return '<span class="cbx-chip warn" title="A conta deste lançamento foi excluída do cadastro">⚠ Conta excluída</span>';
+  return `<span class="cbx-chip" title="${esc(b.nome)}"><span class="cbx-cdot" style="width:7px;height:7px;margin-right:5px;display:inline-block;border-radius:2px;background:${bkCorConta(b.id)}"></span>${esc(b.nome)}</span>`;
+}
+function cbAcoes(m) {
+  if (!m.tab) return '<span class="z" title="Movimento gerado em outra tela">—</span>';
+  const id = esc(m.id);
+  if (m.tab === 'transf') return `<div class="cbx-acts">
+      <button class="cbx-ab edt" onclick="cbEditar('transf','${id}')" title="Editar transferência">${CB_IC.edt}</button>
+      <button class="cbx-ab del" onclick="cbExcluir('transf','${id}')" title="Excluir transferência">${CB_IC.del}</button></div>`;
+  const oQue = m.tab === 'receber' ? 'recebimento' : 'pagamento';
+  return `<div class="cbx-acts">
+      <button class="cbx-ab edt" onclick="cbEditar('${m.tab}','${id}')" title="Editar lançamento">${CB_IC.edt}</button>
+      <button class="cbx-ab est" onclick="cbEstornar('${m.tab}','${id}',${m.parcIdx || 1})" title="Estornar ${oQue} (volta para em aberto)">${CB_IC.est}</button>
+      <button class="cbx-ab del" onclick="cbExcluir('${m.tab}','${id}')" title="Excluir lançamento">${CB_IC.del}</button></div>`;
+}
+function cbDescricao(m) {
+  const sub = [m.item, m.cat && m.k !== 'trf' ? m.cat : '', m.nf ? 'NF ' + m.nf : '', m.obs].filter(Boolean).join(' · ');
+  return `<div class="cbx-desc"><b title="${esc(m.quem)}">${esc(m.quem)}</b>${sub ? `<small title="${esc(sub)}">${esc(sub)}</small>` : ''}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// MODAL "EXTRATO"
+// ══════════════════════════════════════════════════════════════════════
+var _cbx = { banco: '', ini: '', fim: '', tipo: 'todos', periodoTxt: '', lista: [] };
+
+function cbAbrirExtrato(o) {
+  _cbx = Object.assign({ banco: '', ini: '', fim: '', tipo: 'todos', periodoTxt: '', lista: [] }, o);
+  const busca = document.getElementById('cbx-m-busca');
+  if (busca) busca.value = '';
+  document.querySelectorAll('#cbx-m-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === _cbx.tipo));
+  cbRenderExtrato();
+  openModal('modal-cb-extrato');
+  const w = document.getElementById('cbx-m-lista');
+  if (w) w.scrollTop = 0;
+}
+function cbExtratoAberto() {
+  const el = document.getElementById('modal-cb-extrato');
+  return !!el && el.classList.contains('open');
+}
+function cbFecharExtrato() { closeModal('modal-cb-extrato'); }
+function cbExtratoTipo(t) {
+  _cbx.tipo = t;
+  document.querySelectorAll('#cbx-m-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  cbRenderExtrato();
+}
+
+// Clique num número do Fluxo de Caixa Diário (dia 0 = mês inteiro)
+function cbExtratoFluxo(dia, tipo) {
+  const mes = parseInt(document.getElementById('fb-mes').value) || (new Date().getMonth() + 1);
+  const ano = parseInt(document.getElementById('fb-ano').value) || new Date().getFullYear();
+  const banco = (document.getElementById('fb-banco') || {}).value || '';
+  const mm = _cbPad(mes);
+  let ini, fim, periodoTxt;
+  if (dia) {
+    ini = fim = `${ano}-${mm}-${_cbPad(dia)}`;
+    periodoTxt = `${_cbDow(ini)}, ${fmtDate(ini)}`;
+  } else {
+    ini = `${ano}-${mm}-01`;
+    fim = `${ano}-${mm}-${_cbPad(new Date(ano, mes, 0).getDate())}`;
+    periodoTxt = `${meses[mes]} de ${ano}`;
+  }
+  cbAbrirExtrato({ banco, ini, fim, tipo: tipo || 'todos', periodoTxt });
+}
+// Clique nas entradas/saídas do mês no card de uma conta
+function cbExtratoConta(bancoId, tipo) {
+  const hoje = today();
+  const ini = hoje.slice(0, 8) + '01';
+  const mes = parseInt(hoje.slice(5, 7));
+  cbAbrirExtrato({ banco: bancoId, ini, fim: hoje, tipo: tipo || 'todos', periodoTxt: `${meses[mes]} de ${hoje.slice(0, 4)} · até hoje` });
+}
+
+function cbRenderExtrato() {
+  const set = _cbBancoSet();
+  const movs = cbMovimentos();
+  const base = cbOrdenar(movs.filter(m => cbBancoOk(m.banco, _cbx.banco, set) && m.data >= _cbx.ini && m.data <= _cbx.fim));
+  const termo = (document.getElementById('cbx-m-busca') || {}).value || '';
+  const t = _cbx.tipo;
+  const lista = base.filter(m => (t === 'todos' || (t === 'ent' && m.valor > 0) || (t === 'sai' && m.valor < 0) || (t === 'trf' && m.k === 'trf'))
+    && cbBusca(m, termo));
+  _cbx.lista = lista;
+
+  // Cabeçalho
+  const b = _cbx.banco ? (db.bancos || []).find(x => x.id === _cbx.banco) : null;
+  const logo = document.getElementById('cbx-m-logo');
+  if (logo) logo.innerHTML = b ? _cxbIcone(b, 44) : '🏦';
+  document.getElementById('cbx-m-tit').textContent = 'Extrato · ' + (b ? b.nome : 'Todas as contas');
+  const det = b ? [b.tipo, b.banco, b.agencia ? 'Ag ' + b.agencia : '', b.conta ? 'CC ' + b.conta : ''].filter(Boolean).join(' · ') : `${(db.bancos || []).length} contas cadastradas`;
+  document.getElementById('cbx-m-sub').innerHTML =
+    `<span class="cbx-tag">${esc(_cbx.periodoTxt)}</span><span>${esc(det)}</span><span>· ${base.length} lançamento${base.length === 1 ? '' : 's'}</span>`;
+
+  // KPIs (sobre a conta + período, independentes da busca)
+  const ids = b ? new Set([b.id]) : set;
+  const saldoAnt = cbSaldoAntes(ids, _cbx.ini, movs);
+  let ent = 0, sai = 0;
+  base.forEach(m => { if (m.valor >= 0) ent += m.valor; else sai -= m.valor; });
+  const res = ent - sai;
+  document.getElementById('cbx-m-kpis').innerHTML = `
+    <div class="cbx-mkpi"><span>Saldo anterior</span><b class="${saldoAnt < -0.005 ? 'neg' : ''}">${fmtBRL(saldoAnt)}</b></div>
+    <div class="cbx-mkpi"><span>Entradas</span><b class="pos">+ ${fmtBRL(ent)}</b></div>
+    <div class="cbx-mkpi"><span>Saídas</span><b class="neg">− ${fmtBRL(sai)}</b></div>
+    <div class="cbx-mkpi"><span>Resultado</span><b class="${res >= 0 ? 'pos' : 'neg'}">${bkSinal(res)}</b></div>
+    <div class="cbx-mkpi"><span>Saldo final</span><b class="${saldoAnt + res < -0.005 ? 'neg' : ''}">${fmtBRL(saldoAnt + res)}</b></div>`;
+
+  // Tabela
+  const comSaldo = t === 'todos' && !termo.trim();
+  let s = saldoAnt;
+  const mostrarConta = !b;
+  const varios = _cbx.ini !== _cbx.fim;
+  const linhas = lista.map(m => {
+    s += m.valor;
+    return `<tr class="cbx-row">
+      ${varios ? `<td><div class="cbx-data"><b>${fmtDate(m.data).slice(0, 5)}</b><small>${_cbDow(m.data)}</small></div></td>` : ''}
+      <td>${cbBadge(m)}</td>
+      <td>${cbDescricao(m)}</td>
+      ${mostrarConta ? `<td>${cbContaChip(m.banco)}</td>` : ''}
+      <td>${m.forma ? `<span class="cbx-chip">${esc(m.forma)}</span>` : '<span class="z">—</span>'}</td>
+      <td class="c mono">${m.parc || '<span class="z">—</span>'}</td>
+      <td class="r"><span class="cbx-val ${m.valor >= 0 ? 'pos' : 'neg'}">${bkSinal(m.valor)}</span></td>
+      ${comSaldo ? `<td class="r mono" style="font-weight:700;${s < -0.005 ? 'color:#dc2626' : ''}">${fmtBRL(s)}</td>` : ''}
+      <td class="r">${cbAcoes(m)}</td>
+    </tr>`;
+  }).join('');
+  const nCols = (varios ? 1 : 0) + 5 + (mostrarConta ? 1 : 0) + (comSaldo ? 1 : 0) + 1;
+  const totFiltro = lista.reduce((a, m) => a + m.valor, 0);
+  document.getElementById('cbx-m-lista').innerHTML = lista.length ? `
+    <table class="cbx-tbl">
+      <thead><tr>
+        ${varios ? '<th>Data</th>' : ''}<th>Tipo</th><th>Descrição</th>${mostrarConta ? '<th>Conta</th>' : ''}<th>Forma</th><th class="c">Parcela</th>
+        <th class="r">Valor</th>${comSaldo ? '<th class="r">Saldo</th>' : ''}<th class="r">Ações</th>
+      </tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>`
+    : `<div class="cbx-vazio"><div>🔎</div>${base.length ? 'Nenhum lançamento com esse filtro.' : 'Nenhuma movimentação neste período.'}</div>`;
+  void nCols;
+
+  const parcelados = lista.some(m => m.totalParc > 1);
+  document.getElementById('cbx-m-nota').innerHTML = [
+    parcelados ? '<b>Editar</b> e <b>Excluir</b> agem sobre o lançamento inteiro, com todas as parcelas. Para tirar só uma parcela do banco, use <b>Estornar</b>.' : '',
+    !comSaldo && lista.length ? 'O saldo corrido aparece quando não há busca e o filtro está em "Todos".' : ''
+  ].filter(Boolean).join(' ');
+  document.getElementById('cbx-m-info').innerHTML = lista.length
+    ? `Mostrando <b>${lista.length}</b> de ${base.length} · Total listado: <b style="color:${totFiltro >= 0 ? '#16a34a' : '#dc2626'}">${bkSinal(totFiltro)}</b>`
+    : '';
+}
+
+function cbExtratoParaConferencia() {
+  const ini = _cbx.ini, fim = _cbx.fim;
+  const mesmoMes = ini.slice(0, 7) === fim.slice(0, 7);
+  const f = { banco: _cbx.banco, ano: ini.slice(0, 4), mes: mesmoMes ? String(parseInt(ini.slice(5, 7))) : '', dia: ini === fim ? String(parseInt(ini.slice(8, 10))) : '' };
+  closeModal('modal-cb-extrato');
+  _cbf.pendente = f;
+  _cbf.tipo = _cbx.tipo === 'ent' ? 'todos' : _cbx.tipo === 'sai' ? 'todos' : (_cbx.tipo === 'trf' ? 'trf' : 'todos');
+  cbIrConferencia();
+}
+function cbIrConferencia() {
+  setTimeout(() => {
+    showPage('conferencia-bancos');
+    const nav = document.getElementById('nav-conferencia-bancos');
+    if (nav) nav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 0);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// AÇÕES: editar / estornar / excluir
+// ══════════════════════════════════════════════════════════════════════
+var _cbEditando = false;
+
+function cbEditar(tab, id) {
+  if (tab === 'transf') { cbEditarTransf(id); return; }
+  _cbEditando = true;
+  if (tab === 'receber') editLancReceber(id); else editLancamento(id);
+  const el = document.getElementById(tab === 'receber' ? 'modal-lancreceber' : 'modal-lanc');
+  if (!el || !el.classList.contains('open')) _cbEditando = false;   // sem permissão / não encontrado
+}
+
+// Depois que o formulário de edição fecha (salvando ou cancelando), atualiza
+// o extrato e a conferência — o extrato continua aberto por baixo.
+(function () {
+  const _closeOrig = closeModal;
+  closeModal = function (id) {
+    const r = _closeOrig.apply(this, arguments);
+    if (_cbEditando && (id === 'modal-lanc' || id === 'modal-lancreceber')) {
+      _cbEditando = false;
+      setTimeout(() => cbAtualizarTelas(id === 'modal-lanc' ? 'pagar' : 'receber'), 0);
+    }
+    return r;
+  };
+})();
+
+function cbAtualizarTelas(tab) {
+  bumpDbVer();
+  const run = fn => { try { if (typeof fn === 'function') fn(); } catch (e) { console.warn('[cb] render', e); } };
+  run(window.renderBancos); run(window.renderFluxoBancoDiario);
+  if (!tab || tab === 'pagar')   { run(window.renderLancamentos); run(window.renderApagar); run(window.renderPagas); run(window.renderCustosFixos); }
+  if (!tab || tab === 'receber') { run(window.renderLancReceber); run(window.renderAReceber); run(window.renderRecebido); run(window.renderCobranca); }
+  if (!tab || tab === 'transf')  { run(window.renderTransferencias); }
+  if (typeof paginaVisivel === 'function' && paginaVisivel('fluxo-diario')) run(window.renderFluxoDiario);
+  if (typeof paginaVisivel === 'function' && paginaVisivel('dashboard')) run(window.renderDashboard);
+  if (typeof paginaVisivel === 'function' && paginaVisivel('conferencia-bancos')) run(renderConferenciaBancos);
+  if (cbExtratoAberto()) run(cbRenderExtrato);
+}
+
+function cbAviso(texto, erro) {
+  const el = document.createElement('div');
+  el.textContent = texto;
+  el.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;
+    background:${erro ? '#b91c1c' : '#1c1917'};color:#fff;padding:11px 18px;border-radius:10px;
+    font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// Janela de confirmação (Promise<boolean>)
+var _cbConfResolve = null;
+function cbConfirmar(o) {
+  return new Promise(res => {
+    if (_cbConfResolve) _cbConfResolve(false);
+    _cbConfResolve = res;
+    const warn = o.tipo === 'warn';
+    const ic = document.getElementById('cbc-ic');
+    ic.className = 'cbx-conf-ic' + (warn ? ' warn' : '');
+    ic.innerHTML = warn ? CB_IC.est : CB_IC.del;
+    document.getElementById('cbc-tit').textContent = o.titulo || 'Confirmar';
+    document.getElementById('cbc-msg').innerHTML = o.msg || '';
+    document.getElementById('cbc-det').innerHTML =
+      (o.det && o.det.length ? `<div class="cbx-conf-det">${o.det.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '')
+      + (o.aviso ? `<div class="cbx-conf-aviso">${o.aviso}</div>` : '');
+    const ok = document.getElementById('cbc-ok');
+    ok.textContent = o.ok || 'Confirmar';
+    ok.style.cssText = warn ? 'background:#d97706;border-color:#d97706;color:#fff' : 'background:#dc2626;border-color:#dc2626;color:#fff';
+    openModal('modal-cb-confirm');
+    setTimeout(() => ok.focus(), 30);
+  });
+}
+function cbConfirmResp(v) {
+  closeModal('modal-cb-confirm');
+  const r = _cbConfResolve; _cbConfResolve = null;
+  if (r) r(v);
+}
+
+async function cbEstornar(tab, id, parcIdx) {
+  if (!exigirAcao('acao:estornar')) return;
+  const isPagar = tab === 'pagar';
+  const l = (isPagar ? db.lancamentos : db.lancreceber).find(x => x.id === id);
+  if (!l) { alert('Lançamento não encontrado. Ele pode ter sido excluído.'); return; }
+  const n = l.parcelas || 1;
+  const m = cbMovimentos().find(x => x.tab === tab && x.id === id && (x.parcIdx || 1) === parcIdx) || {};
+  const ok = await cbConfirmar({
+    tipo: 'warn',
+    titulo: isPagar ? 'Estornar este pagamento?' : 'Estornar este recebimento?',
+    msg: `A parcela volta para <b>${isPagar ? 'Contas a Pagar' : 'Contas a Receber'}</b> como em aberto e sai do saldo da conta. O lançamento <b>não</b> é apagado.`,
+    det: [
+      [isPagar ? 'Fornecedor' : 'Cliente', m.quem || '—'],
+      ['Valor', fmtBRL(Math.abs(m.valor || 0))],
+      [isPagar ? 'Pago em' : 'Recebido em', fmtDate(m.data)],
+      ['Conta', m.banco ? getBancoNome(m.banco) : '—'],
+      ...(n > 1 ? [['Parcela', `${parcIdx} de ${n}`]] : [])
+    ],
+    ok: 'Estornar'
+  });
+  if (!ok) return;
+  const campoSt = isPagar ? 'pago' : 'recebido', campoDt = isPagar ? 'dtpago' : 'dtrecebido';
+  const anterior = { parcela_datas: l.parcela_datas, [campoSt]: l[campoSt], [campoDt]: l[campoDt] };
+  let payload;
+  if (n > 1) {
+    l.parcela_datas = _setParcelaPagoStatus(l, parcIdx, false, '');
+    l[campoSt] = 'nao'; l[campoDt] = '';
+    payload = { parcela_datas: l.parcela_datas, [campoSt]: 'nao', [campoDt]: '' };
+  } else {
+    l[campoSt] = 'nao'; l[campoDt] = '';
+    payload = { [campoSt]: 'nao', [campoDt]: '' };
+  }
+  const r = await sbFetch(isPagar ? 'lancamentos' : 'lancreceber', 'PATCH', payload, `?id=eq.${encodeURIComponent(id)}`);
+  if (!r) { Object.assign(l, anterior); bumpDbVer(); alert('❌ Não foi possível estornar no banco de dados.' + sbErroMsg()); return; }
+  cbAtualizarTelas(tab);
+  cbAviso(isPagar ? '✓ Pagamento estornado — a parcela voltou para Contas a Pagar' : '✓ Recebimento estornado — a parcela voltou para Contas a Receber');
+}
+
+async function cbExcluir(tab, id) {
+  if (tab === 'transf') return cbExcluirTransf(id);
+  if (!exigirAcao('acao:excluir')) return;
+  const isPagar = tab === 'pagar';
+  const reg = (isPagar ? db.lancamentos : db.lancreceber).find(x => x.id === id);
+  if (!reg) { alert('Lançamento não encontrado. Ele pode ter sido excluído.'); return; }
+  const quem = isPagar ? (reg.forn ? getFornNome(reg.forn) : 'Sem fornecedor') : getClienteNome(reg.cliente);
+  const nParc = reg.parcelas || 1;
+  const ehCf = isPagar && typeof cfEhCustoFixo === 'function' && cfEhCustoFixo(id);
+  const ok = await cbConfirmar({
+    titulo: 'Excluir lançamento?',
+    msg: 'Esta ação apaga o lançamento do sistema e <b>não pode ser desfeita</b>.',
+    det: [
+      [isPagar ? 'Fornecedor' : 'Cliente', quem],
+      ['Valor total', fmtBRL(reg.valor)],
+      ['Parcelas', String(nParc)],
+      ['Conta', reg.banco ? getBancoNome(reg.banco) : '—'],
+      ...(reg.nf ? [['NF', reg.nf]] : [])
+    ],
+    aviso: (nParc > 1 ? `Este lançamento tem <b>${nParc} parcelas</b> — todas serão excluídas, inclusive as já ${isPagar ? 'pagas' : 'recebidas'}. Para tirar só uma parcela do banco, use <b>Estornar</b>.` : '')
+      + (ehCf ? `${nParc > 1 ? '<br>' : ''}Este lançamento é um <b>custo fixo</b>.` : ''),
+    ok: 'Excluir'
+  });
+  if (!ok) return;
+  if (ehCf) {
+    const temFuturos = ((cfDadosDoLanc(id) || {}).gerados || []).length > 0;
+    if (temFuturos) {
+      const tambem = await cbConfirmar({ tipo: 'warn', titulo: 'Excluir também os outros meses?',
+        msg: 'Este custo fixo gerou lançamentos em outros meses. Deseja excluir também os que ainda <b>não foram pagos</b>? (Meses já pagos ou ajustados à mão continuam.)',
+        ok: 'Sim, excluir' });
+      if (tambem) await cfSincronizarRecorrencias(reg, [], false);
+    }
+    await cfSalvarNoBanco(id, false, []);
+  }
+  const r = await sbFetch(isPagar ? 'lancamentos' : 'lancreceber', 'DELETE', null, `?id=eq.${encodeURIComponent(id)}`);
+  if (!r) { alert('❌ Não foi possível excluir no banco de dados.' + sbErroMsg()); return; }
+  if (isPagar) db.lancamentos = db.lancamentos.filter(x => x.id !== id);
+  else db.lancreceber = db.lancreceber.filter(x => x.id !== id);
+  cbAtualizarTelas(tab);
+  cbAviso('✓ Lançamento excluído');
+}
+
+// ── Transferências ──────────────────────────────────────────────────────
+function cbEditarTransf(id) {
+  const t = (db.transferencias || []).find(x => x.id === id);
+  if (!t) { alert('Transferência não encontrada.'); return; }
+  const opts = '<option value="">Selecione...</option>' + (db.bancos || []).map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join('');
+  ['cbt-origem', 'cbt-destino'].forEach(sid => { document.getElementById(sid).innerHTML = opts; });
+  document.getElementById('cbt-id').value = id;
+  document.getElementById('cbt-origem').value = t.origem || '';
+  document.getElementById('cbt-destino').value = t.destino || '';
+  document.getElementById('cbt-data').value = t.data || '';
+  document.getElementById('cbt-valor').value = t.valor || '';
+  document.getElementById('cbt-obs').value = t.obs || '';
+  openModal('modal-cb-transf');
+}
+async function cbSalvarTransf() {
+  const id = document.getElementById('cbt-id').value;
+  const t = (db.transferencias || []).find(x => x.id === id);
+  if (!t) { alert('Transferência não encontrada.'); return; }
+  const origem = document.getElementById('cbt-origem').value;
+  const destino = document.getElementById('cbt-destino').value;
+  const valor = parseFloat(document.getElementById('cbt-valor').value) || 0;
+  const data = document.getElementById('cbt-data').value;
+  const obs = document.getElementById('cbt-obs').value || '';
+  if (!origem || !destino) { alert('Selecione a conta de origem e a conta de destino.'); return; }
+  if (origem === destino) { alert('A conta de origem deve ser diferente da conta de destino.'); return; }
+  if (!valor || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
+  if (!data) { alert('Informe a data da transferência.'); return; }
+  const payload = { origem, destino, valor, data, obs };
+  const r = await sbFetch('transferencias', 'PATCH', payload, `?id=eq.${encodeURIComponent(id)}`);
+  if (!r) { alert('❌ Não foi possível salvar a transferência.' + sbErroMsg()); return; }
+  Object.assign(t, payload);
+  closeModal('modal-cb-transf');
+  cbAtualizarTelas('transf');
+  cbAviso('✓ Transferência atualizada');
+}
+async function cbExcluirTransf(id) {
+  const t = (db.transferencias || []).find(x => x.id === id);
+  if (!t) { alert('Transferência não encontrada.'); return; }
+  const ok = await cbConfirmar({
+    titulo: 'Excluir transferência?',
+    msg: 'O valor sai das duas contas envolvidas e os saldos são recalculados. Esta ação <b>não pode ser desfeita</b>.',
+    det: [['De', getBancoNome(t.origem)], ['Para', getBancoNome(t.destino)], ['Data', fmtDate(t.data)], ['Valor', fmtBRL(t.valor)], ...(t.obs ? [['Obs.', t.obs]] : [])],
+    ok: 'Excluir'
+  });
+  if (!ok) return;
+  const r = await sbFetch('transferencias', 'DELETE', null, `?id=eq.${encodeURIComponent(id)}`);
+  if (!r) { alert('❌ Não foi possível excluir a transferência.' + sbErroMsg()); return; }
+  db.transferencias = db.transferencias.filter(x => x.id !== id);
+  cbAtualizarTelas('transf');
+  cbAviso('✓ Transferência excluída');
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// TELA "CONFERÊNCIA DE BANCOS"
+// ══════════════════════════════════════════════════════════════════════
+var _cbf = { tipo: 'todos', ordem: 'asc', limite: 400, init: false, pendente: null, lista: [], ctx: null };
+var _cbBuscaTimer = null;
+
+function _cbSetSelect(el, val) {
+  if (!el) return;
+  val = val == null ? '' : String(val);
+  if (val && ![...el.options].some(o => o.value === val)) {
+    const op = document.createElement('option'); op.value = val; op.textContent = val; el.appendChild(op);
+  }
+  el.value = val;
+}
+
+function cbInitFiltros(movs) {
+  const selB = document.getElementById('cbf-banco');
+  if (selB) {
+    const v = selB.value;
+    selB.innerHTML = '<option value="">Todas as contas</option>'
+      + (db.bancos || []).map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join('')
+      + '<option value="__sem_banco__">(Sem conta informada)</option>'
+      + '<option value="__excluida__">⚠ Conta excluída</option>';
+    selB.value = [...selB.options].some(o => o.value === v) ? v : '';
+  }
+  const selA = document.getElementById('cbf-ano');
+  if (selA) {
+    const v = selA.value;
+    const anos = new Set([String(new Date().getFullYear())]);
+    movs.forEach(m => { if (m.data && /^\d{4}/.test(m.data)) anos.add(m.data.slice(0, 4)); });
+    selA.innerHTML = '<option value="">Todos</option>' + [...anos].sort().reverse().map(a => `<option value="${a}">${a}</option>`).join('');
+    selA.value = v;
+  }
+  const selD = document.getElementById('cbf-dia');
+  if (selD && selD.options.length < 32) {
+    selD.innerHTML = '<option value="">Todos</option>' + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${_cbPad(i + 1)}</option>`).join('');
+  }
+  const selF = document.getElementById('cbf-forma');
+  if (selF) {
+    const v = selF.value;
+    const formas = new Set();
+    movs.forEach(m => { if (m.forma) formas.add(m.forma); });
+    selF.innerHTML = '<option value="">Todas</option>' + [...formas].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('')
+      + '<option value="__sem_forma__">(Sem forma)</option>';
+    selF.value = [...selF.options].some(o => o.value === v) ? v : '';
+  }
+  if (!_cbf.init) {
+    _cbf.init = true;
+    const h = new Date();
+    _cbSetSelect(selA, String(h.getFullYear()));
+    _cbSetSelect(document.getElementById('cbf-mes'), String(h.getMonth() + 1));
+    _cbSetSelect(selD, '');
+  }
+  if (_cbf.pendente) {
+    const p = _cbf.pendente; _cbf.pendente = null;
+    _cbSetSelect(selB, p.banco || '');
+    _cbSetSelect(selA, p.ano || '');
+    _cbSetSelect(document.getElementById('cbf-mes'), p.mes || '');
+    _cbSetSelect(selD, p.dia || '');
+    const bu = document.getElementById('cbf-busca'); if (bu) bu.value = '';
+    _cbSetSelect(selF, '');
+  }
+  document.querySelectorAll('#cbf-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === _cbf.tipo));
+  document.querySelectorAll('#cbf-ordem button').forEach(b => b.classList.toggle('on', b.dataset.o === _cbf.ordem));
+}
+
+function cbFiltroMudou() { _cbf.limite = 400; renderConferenciaBancos(); }
+function cbBuscaMudou() { clearTimeout(_cbBuscaTimer); _cbBuscaTimer = setTimeout(cbFiltroMudou, 220); }
+function cbSetTipo(t) { _cbf.tipo = t; cbFiltroMudou(); }
+function cbSetOrdem(o) { _cbf.ordem = o; renderConferenciaBancos(); }
+function cbSetBancoConf(id) { _cbSetSelect(document.getElementById('cbf-banco'), id); cbFiltroMudou(); }
+function cbMostrarMais() { _cbf.limite += 400; renderConferenciaBancos(); }
+function cbLimparFiltros() {
+  const h = new Date();
+  _cbSetSelect(document.getElementById('cbf-banco'), '');
+  _cbSetSelect(document.getElementById('cbf-ano'), String(h.getFullYear()));
+  _cbSetSelect(document.getElementById('cbf-mes'), String(h.getMonth() + 1));
+  _cbSetSelect(document.getElementById('cbf-dia'), '');
+  _cbSetSelect(document.getElementById('cbf-forma'), '');
+  const bu = document.getElementById('cbf-busca'); if (bu) bu.value = '';
+  _cbf.tipo = 'todos';
+  cbFiltroMudou();
+}
+function cbAtalho(q) {
+  const d = new Date();
+  const set = (a, m, di) => {
+    _cbSetSelect(document.getElementById('cbf-ano'), a);
+    _cbSetSelect(document.getElementById('cbf-mes'), m);
+    _cbSetSelect(document.getElementById('cbf-dia'), di);
+  };
+  if (q === 'ontem') d.setDate(d.getDate() - 1);
+  if (q === 'mesant') d.setMonth(d.getMonth() - 1, 1);
+  const A = String(d.getFullYear()), M = String(d.getMonth() + 1), D = String(d.getDate());
+  if (q === 'hoje' || q === 'ontem') set(A, M, D);
+  else if (q === 'mes' || q === 'mesant') set(A, M, '');
+  else if (q === 'ano') set(A, '', '');
+  else set('', '', '');
+  cbFiltroMudou();
+}
+
+function _cbPeriodo(ano, mes, dia) {
+  const mesN = mes ? parseInt(mes) : 0, diaN = dia ? parseInt(dia) : 0;
+  const match = data => (!ano || data.slice(0, 4) === ano) && (!mesN || parseInt(data.slice(5, 7)) === mesN) && (!diaN || parseInt(data.slice(8, 10)) === diaN);
+  const continuo = !(!ano && (mesN || diaN)) && !(!mesN && diaN);
+  let ini = null;
+  if (ano && !mesN) ini = `${ano}-01-01`;
+  else if (ano && mesN && !diaN) ini = `${ano}-${_cbPad(mesN)}-01`;
+  else if (ano && mesN && diaN) ini = `${ano}-${_cbPad(mesN)}-${_cbPad(diaN)}`;
+  let txt;
+  if (!ano && !mesN && !diaN) txt = 'Todo o período';
+  else if (ano && !mesN && !diaN) txt = `Ano de ${ano}`;
+  else if (ano && mesN && !diaN) txt = `${meses[mesN]} de ${ano}`;
+  else if (ano && mesN && diaN) txt = `${_cbDow(ini)}, ${_cbPad(diaN)}/${_cbPad(mesN)}/${ano}`;
+  else txt = [diaN ? `Dia ${_cbPad(diaN)}` : '', mesN ? meses[mesN] : 'todos os meses', ano ? `de ${ano}` : 'de todos os anos'].filter(Boolean).join(' · ');
+  return { match, continuo, ini, txt };
+}
+
+function renderConferenciaBancos() {
+  const elLista = document.getElementById('cb-lista');
+  if (!elLista) return;
+  const movs = cbMovimentos();
+  cbInitFiltros(movs);
+  const set = _cbBancoSet();
+  const f = {
+    banco: document.getElementById('cbf-banco').value,
+    ano: document.getElementById('cbf-ano').value,
+    mes: document.getElementById('cbf-mes').value,
+    dia: document.getElementById('cbf-dia').value,
+    forma: document.getElementById('cbf-forma').value,
+    busca: (document.getElementById('cbf-busca').value || '').trim()
+  };
+  const per = _cbPeriodo(f.ano, f.mes, f.dia);
+  const especial = f.banco === '__sem_banco__' || f.banco === '__excluida__';
+  const bSel = (!especial && f.banco) ? (db.bancos || []).find(b => b.id === f.banco) : null;
+  const ids = bSel ? new Set([bSel.id]) : set;
+  const saldoOk = per.continuo && !especial;
+
+  const base = cbOrdenar(movs.filter(m => cbBancoOk(m.banco, f.banco, set) && m.data && per.match(m.data)));
+  const saldoAnt = saldoOk ? cbSaldoAntes(ids, per.ini, movs) : null;
+  let rec = 0, des = 0, trf = 0, out = 0;
+  base.forEach(m => { if (m.k === 'rec') rec += m.valor; else if (m.k === 'des') des -= m.valor; else if (m.k === 'trf') trf += m.valor; else out += m.valor; });
+  const res = rec - des + trf + out;
+
+  // Banner da conta
+  const banner = document.getElementById('cb-banner');
+  if (banner) {
+    const nome = bSel ? bSel.nome : f.banco === '__sem_banco__' ? 'Lançamentos sem conta informada' : f.banco === '__excluida__' ? 'Lançamentos com conta excluída' : 'Todas as contas';
+    const sub = bSel ? [bSel.tipo, bSel.banco, bSel.agencia ? 'Ag ' + bSel.agencia : '', bSel.conta ? 'CC ' + bSel.conta : ''].filter(Boolean).join(' · ')
+      : especial ? 'Estes valores não entram no saldo de nenhuma conta — corrija a conta pelo botão de editar' : `${(db.bancos || []).length} contas cadastradas · consolidado`;
+    banner.innerHTML = `<div class="cbx-banner">
+      <div class="cbx-mlogo">${bSel ? _cxbIcone(bSel, 44) : (especial ? '⚠️' : '🏦')}</div>
+      <div style="min-width:0"><div class="t">${esc(nome)}</div><div class="s">${esc(sub)}</div></div>
+      <div class="p"><span>Período</span><b>${esc(per.txt)}</b></div>
+    </div>`;
+  }
+
+  // KPIs
+  const kpi = (lbl, val, sub, cor, onclick, dest) =>
+    `<div class="cxb-kpi ${dest ? 'dest' : ''} ${onclick ? 'cbx-click' : ''}" style="--c:${cor}" ${onclick ? `onclick="${onclick}"` : ''}><span>${lbl}</span><b>${val}</b><small>${sub}</small></div>`;
+  const nRec = base.filter(m => m.k === 'rec').length, nDes = base.filter(m => m.k === 'des').length, nTrf = base.filter(m => m.k === 'trf' || m.k === 'out').length;
+  document.getElementById('cb-kpis').innerHTML =
+    kpi('Saldo anterior', saldoOk ? fmtBRL(saldoAnt) : '—', saldoOk ? (per.ini ? 'antes de ' + fmtDate(per.ini) : 'saldo inicial das contas') : (especial ? 'não se aplica a este filtro' : 'período não contínuo'), '#57534e')
+    + kpi('Receitas', '+ ' + fmtBRL(rec), `${nRec} lançamento${nRec === 1 ? '' : 's'} · ver só receitas`, '#16a34a', "cbSetTipo('rec')")
+    + kpi('Despesas', '− ' + fmtBRL(des), `${nDes} lançamento${nDes === 1 ? '' : 's'} · ver só despesas`, '#dc2626', "cbSetTipo('des')")
+    + kpi(out ? 'Transf. / outros' : 'Transferências', bkSinal(trf + out), `${nTrf} movimento${nTrf === 1 ? '' : 's'}${!bSel && !especial ? ' · líquido entre contas' : ''}`, '#2563eb', "cbSetTipo('trf')")
+    + kpi('Resultado', bkSinal(res), 'receitas − despesas ± transf.', res >= 0 ? '#16a34a' : '#dc2626', "cbSetTipo('todos')")
+    + kpi('Saldo final', saldoOk ? fmtBRL(saldoAnt + res) : '—', saldoOk ? 'no fim do período' : (especial ? 'não se aplica a este filtro' : 'escolha um período contínuo'), saldoOk && saldoAnt + res < 0 ? '#dc2626' : '#ea580c', '', true);
+
+  // Resumo por conta (consolidado)
+  const resumoEl = document.getElementById('cb-resumo');
+  if (resumoEl) {
+    if (!f.banco && (db.bancos || []).length > 1) {
+      const linhas = (db.bancos || []).map(b => {
+        const meus = base.filter(m => m.banco === b.id);
+        let r = 0, d = 0, t = 0;
+        meus.forEach(m => { if (m.k === 'rec') r += m.valor; else if (m.k === 'des') d -= m.valor; else t += m.valor; });
+        const sa = saldoOk ? cbSaldoAntes(new Set([b.id]), per.ini, movs) : null;
+        return { b, r, d, t, sa, n: meus.length };
+      });
+      const tot = linhas.reduce((a, x) => ({ r: a.r + x.r, d: a.d + x.d, t: a.t + x.t, sa: a.sa + (x.sa || 0) }), { r: 0, d: 0, t: 0, sa: 0 });
+      const cel = (v, cls) => Math.abs(v) < 0.005 ? '<span class="z">—</span>' : `<span class="${cls}">${cls === 'pos' ? '+ ' : cls === 'neg' ? '− ' : ''}${fmtBRL(Math.abs(v))}</span>`;
+      resumoEl.innerHTML = `<div class="cbx-res-card">
+        <div class="cbx-sec-row" style="margin-bottom:10px"><div><div class="cxb-sec-tit">Resumo por conta</div><div class="cxb-sec-sub">Clique numa conta para conferir só ela</div></div></div>
+        <div class="cbx-tbl-wrap" style="max-height:none">
+        <table class="cxb-tab cbx-res-tbl">
+          <thead><tr><th>Conta</th>${saldoOk ? '<th>Saldo anterior</th>' : ''}<th>Receitas</th><th>Despesas</th><th>Transf.</th><th>Resultado</th>${saldoOk ? '<th>Saldo final</th>' : ''}</tr></thead>
+          <tbody>${linhas.map(x => {
+            const rr = x.r - x.d + x.t;
+            return `<tr onclick="cbSetBancoConf('${esc(x.b.id)}')" title="Conferir só ${esc(x.b.nome)}">
+              <td><span class="cbx-cdot" style="background:${bkCorConta(x.b.id)}"></span><b>${esc(x.b.nome)}</b> <span style="color:#a8a29e;font-size:11px">${x.n} mov.</span></td>
+              ${saldoOk ? `<td class="${x.sa < -0.005 ? 'neg' : ''}">${fmtBRL(x.sa)}</td>` : ''}
+              <td>${cel(x.r, 'pos')}</td><td>${cel(x.d, 'neg')}</td>
+              <td>${Math.abs(x.t) < 0.005 ? '<span class="z">—</span>' : `<span class="${x.t >= 0 ? 'pos' : 'neg'}">${bkSinal(x.t)}</span>`}</td>
+              <td>${Math.abs(rr) < 0.005 ? '<span class="z">—</span>' : `<span class="${rr >= 0 ? 'pos' : 'neg'}">${bkSinal(rr)}</span>`}</td>
+              ${saldoOk ? `<td class="saldo ${x.sa + rr < -0.005 ? 'neg' : ''}">${fmtBRL(x.sa + rr)}</td>` : ''}
+            </tr>`;
+          }).join('')}</tbody>
+          <tfoot><tr><td>Total</td>${saldoOk ? `<td>${fmtBRL(tot.sa)}</td>` : ''}<td class="pos">+ ${fmtBRL(tot.r)}</td><td class="neg">− ${fmtBRL(tot.d)}</td><td>${bkSinal(tot.t)}</td><td class="${tot.r - tot.d + tot.t >= 0 ? 'pos' : 'neg'}">${bkSinal(tot.r - tot.d + tot.t)}</td>${saldoOk ? `<td>${fmtBRL(tot.sa + tot.r - tot.d + tot.t)}</td>` : ''}</tr></tfoot>
+        </table></div></div>`;
+    } else resumoEl.innerHTML = '';
+  }
+
+  // Lista
+  const t = _cbf.tipo;
+  const filtrada = base.filter(m =>
+    (t === 'todos' || (t === 'rec' && m.k === 'rec') || (t === 'des' && m.k === 'des') || (t === 'trf' && (m.k === 'trf' || m.k === 'out')))
+    && (!f.forma || (f.forma === '__sem_forma__' ? !m.forma : m.forma === f.forma))
+    && cbBusca(m, f.busca));
+  const comSaldo = saldoOk && t === 'todos' && !f.forma && !f.busca;
+  if (comSaldo) { let s = saldoAnt; filtrada.forEach(m => { s += m.valor; m._saldo = s; }); }
+  const lista = _cbf.ordem === 'desc' ? filtrada.slice().reverse() : filtrada;
+  _cbf.lista = lista;
+  _cbf.ctx = { f, per, bSel, especial, comSaldo, saldoAnt, rec, des, trf: trf + out, res, saldoOk };
+
+  document.getElementById('cb-qtd').textContent = `· ${lista.length} de ${base.length}`;
+  document.getElementById('cb-aviso-saldo').innerHTML = (!comSaldo && lista.length)
+    ? `<span class="cbx-aviso-saldo">${especial ? 'Sem saldo corrido: estes lançamentos não estão em nenhuma conta cadastrada' : !saldoOk ? 'Saldo corrido indisponível: escolha um período contínuo (ex.: um ano, um mês ou um dia)' : 'Saldo corrido oculto enquanto houver filtro de tipo, forma ou busca'}</span>` : '';
+
+  if (!lista.length) {
+    elLista.innerHTML = `<div class="cbx-vazio"><div>🔎</div>${base.length ? 'Nenhum lançamento com esses filtros.' : 'Nenhuma movimentação neste período.'}</div>`;
+    return;
+  }
+
+  const mostrarConta = !bSel;
+  const nCols = 7 + (mostrarConta ? 1 : 0) + (comSaldo ? 1 : 0);
+  const hoje = today();
+  const visiveis = lista.slice(0, _cbf.limite);
+  // Totais do dia (sobre a lista filtrada inteira)
+  const porDia = {};
+  lista.forEach(m => {
+    const d = porDia[m.data] || (porDia[m.data] = { e: 0, s: 0, n: 0, saldo: null });
+    if (m.valor >= 0) d.e += m.valor; else d.s -= m.valor;
+    d.n++;
+    if (comSaldo) d.saldo = _cbf.ordem === 'desc' ? (d.saldo == null ? m._saldo : d.saldo) : m._saldo;
+  });
+  let html = '', diaAtual = null;
+  visiveis.forEach(m => {
+    if (m.data !== diaAtual) {
+      diaAtual = m.data;
+      const d = porDia[m.data];
+      html += `<tr class="cbx-dayrow ${m.data === hoje ? 'hoje' : ''}"><td colspan="${nCols}"><div class="cbx-dr">
+        <b>${_cbDow(m.data)}, ${fmtDate(m.data)}${m.data === hoje ? ' · HOJE' : ''}</b>
+        <span>${d.n} mov. · ${d.e ? '<b style="color:#16a34a">+ ' + fmtBRL(d.e) + '</b>' : ''} ${d.s ? '<b style="color:#dc2626">− ' + fmtBRL(d.s) + '</b>' : ''}${d.saldo != null ? ` · saldo no fim do dia <b style="color:${d.saldo < 0 ? '#dc2626' : '#1c1917'}">${fmtBRL(d.saldo)}</b>` : ''}</span>
+      </div></td></tr>`;
+    }
+    html += `<tr class="cbx-row">
+      <td>${cbBadge(m)}</td>
+      <td>${cbDescricao(m)}</td>
+      ${mostrarConta ? `<td>${cbContaChip(m.banco)}</td>` : ''}
+      <td>${m.forma ? `<span class="cbx-chip">${esc(m.forma)}</span>` : '<span class="z">—</span>'}</td>
+      <td class="c mono">${m.parc || '<span class="z">—</span>'}</td>
+      <td class="r">${m.valor > 0 ? `<span class="cbx-val pos">+ ${fmtBRL(m.valor)}</span>` : '<span class="z">—</span>'}</td>
+      <td class="r">${m.valor < 0 ? `<span class="cbx-val neg">− ${fmtBRL(-m.valor)}</span>` : '<span class="z">—</span>'}</td>
+      ${comSaldo ? `<td class="r mono" style="font-weight:700;${m._saldo < -0.005 ? 'color:#dc2626' : ''}">${fmtBRL(m._saldo)}</td>` : ''}
+      <td class="r">${cbAcoes(m)}</td>
+    </tr>`;
+  });
+  let tE = 0, tS = 0;
+  lista.forEach(m => { if (m.valor >= 0) tE += m.valor; else tS -= m.valor; });
+  const restantes = lista.length - visiveis.length;
+  elLista.innerHTML = `<div class="cbx-tbl-wrap">
+    <table class="cbx-tbl">
+      <thead><tr><th>Tipo</th><th>Descrição</th>${mostrarConta ? '<th>Conta</th>' : ''}<th>Forma</th><th class="c">Parcela</th><th class="r">Entrada</th><th class="r">Saída</th>${comSaldo ? '<th class="r">Saldo</th>' : ''}<th class="r">Ações</th></tr></thead>
+      <tbody>${html}</tbody>
+      <tfoot><tr><td colspan="${2 + (mostrarConta ? 1 : 0) + 2}">Total listado · ${lista.length} lançamento${lista.length === 1 ? '' : 's'} · resultado <span class="${tE - tS >= 0 ? 'pos' : 'neg'}">${bkSinal(tE - tS)}</span></td>
+        <td style="text-align:right" class="pos">+ ${fmtBRL(tE)}</td><td style="text-align:right" class="neg">− ${fmtBRL(tS)}</td>${comSaldo ? `<td style="text-align:right">${fmtBRL(saldoAnt + res)}</td>` : ''}<td></td></tr></tfoot>
+    </table></div>
+    ${restantes > 0 ? `<button class="btn btn-secondary cbx-mais" onclick="cbMostrarMais()">Mostrar mais ${Math.min(400, restantes)} (faltam ${restantes})</button>` : ''}
+    ${lista.some(m => m.totalParc > 1) ? '<div class="cbx-nota">Editar e Excluir agem sobre o lançamento inteiro, com todas as parcelas. Para tirar só uma parcela do banco, use Estornar.</div>' : ''}`;
+}
+
+// ── Exportar (CSV para Excel) e imprimir ────────────────────────────────
+function _cbCsv(lista, comSaldo, nomeArq) {
+  const num = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const cab = ['Data', 'Tipo', 'Conta', 'Descrição', 'Item', 'Categoria', 'Forma', 'Parcela', 'NF', 'Observação', 'Entrada', 'Saída'].concat(comSaldo ? ['Saldo'] : []);
+  const linhas = lista.map(m => [fmtDate(m.data), cbTipoLabel(m), m.banco ? getBancoNome(m.banco) : '(sem conta)', m.quem, m.item, m.cat, m.forma, m.parc, m.nf, m.obs,
+    m.valor > 0 ? num(m.valor) : '', m.valor < 0 ? num(-m.valor) : ''].concat(comSaldo ? [num(m._saldo || 0)] : []).map(q).join(';'));
+  const blob = new Blob(['﻿' + [cab.map(q).join(';')].concat(linhas).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nomeArq;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function _cbNomeArq(prefixo, conta, periodo) {
+  return (prefixo + ' ' + conta + ' ' + periodo).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, ' ').replace(/\s+/g, '_').slice(0, 80) + '.csv';
+}
+function cbExportarConferencia() {
+  const c = _cbf.ctx;
+  if (!c || !_cbf.lista.length) { alert('Não há lançamentos para exportar com esses filtros.'); return; }
+  const conta = c.bSel ? c.bSel.nome : 'Todas as contas';
+  const lista = _cbf.ordem === 'desc' ? _cbf.lista.slice().reverse() : _cbf.lista;
+  _cbCsv(lista, c.comSaldo, _cbNomeArq('Conferencia', conta, c.per.txt));
+}
+function cbExportarExtrato() {
+  if (!_cbx.lista.length) { alert('Não há lançamentos para exportar.'); return; }
+  const b = _cbx.banco ? (db.bancos || []).find(x => x.id === _cbx.banco) : null;
+  _cbCsv(_cbx.lista, false, _cbNomeArq('Extrato', b ? b.nome : 'Todas as contas', _cbx.periodoTxt));
+}
+function cbImprimirConferencia() {
+  const c = _cbf.ctx;
+  if (!c || !_cbf.lista.length) { alert('Não há lançamentos para imprimir com esses filtros.'); return; }
+  const conta = c.bSel ? c.bSel.nome : (c.especial ? 'Contas sem cadastro' : 'Todas as contas');
+  const lista = _cbf.lista;
+  const linhas = lista.map(m => `<tr>
+    <td>${fmtDate(m.data)}</td><td>${esc(cbTipoLabel(m))}</td>${!c.bSel ? `<td>${esc(m.banco ? getBancoNome(m.banco) : '(sem conta)')}</td>` : ''}
+    <td><b>${esc(m.quem)}</b>${m.item || m.cat ? `<br><small>${esc([m.item, m.cat, m.nf ? 'NF ' + m.nf : ''].filter(Boolean).join(' · '))}</small>` : ''}</td>
+    <td>${esc(m.forma || '')}</td><td>${esc(m.parc || '')}</td>
+    <td class="n pos">${m.valor > 0 ? fmtBRL(m.valor) : ''}</td><td class="n neg">${m.valor < 0 ? fmtBRL(-m.valor) : ''}</td>
+    ${c.comSaldo ? `<td class="n"><b>${fmtBRL(m._saldo)}</b></td>` : ''}</tr>`).join('');
+  const css = `body{font-family:Arial,Helvetica,sans-serif;color:#1c1917;margin:18px}h1{font-size:17px;margin:0 0 3px}.sub{font-size:11px;color:#78716c;margin-bottom:12px}
+    .k{display:flex;gap:8px;margin-bottom:12px}.k div{flex:1;border:1px solid #e7e5e4;border-radius:6px;padding:6px 8px}.k span{display:block;font-size:9px;text-transform:uppercase;color:#78716c}.k b{font-size:12px}
+    table{width:100%;border-collapse:collapse}th{background:#f5f5f4;font-size:9px;text-transform:uppercase;padding:5px;text-align:left;border-bottom:1px solid #d6d3d1}
+    td{font-size:10px;padding:4px 5px;border-bottom:1px solid #f0eeeb;vertical-align:top}td.n{text-align:right;white-space:nowrap}small{color:#78716c}.pos{color:#15803d}.neg{color:#b91c1c}
+    @media print{@page{size:landscape;margin:10mm}}`;
+  const k = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
+  const win = window.open('', '_blank');
+  if (!win) { alert('O navegador bloqueou a janela de impressão. Libere pop-ups para este site.'); return; }
+  win.document.write(`<html><head><meta charset="utf-8"><title>Conferência de Bancos — ${esc(conta)}</title><style>${css}</style></head><body>
+    <h1>Conferência de Bancos — ${esc(conta)}</h1>
+    <div class="sub">Período: ${esc(c.per.txt)} · Tipo: ${esc({ todos: 'Todos', rec: 'Receitas', des: 'Despesas', trf: 'Transferências' }[_cbf.tipo])}${c.f.busca ? ' · Busca: ' + esc(c.f.busca) : ''} · Gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <div class="k">${k('Saldo anterior', c.saldoOk ? fmtBRL(c.saldoAnt) : '—')}${k('Receitas', '+ ' + fmtBRL(c.rec))}${k('Despesas', '− ' + fmtBRL(c.des))}${k('Transferências', bkSinal(c.trf))}${k('Resultado', bkSinal(c.res))}${k('Saldo final', c.saldoOk ? fmtBRL(c.saldoAnt + c.res) : '—')}</div>
+    <table><thead><tr><th>Data</th><th>Tipo</th>${!c.bSel ? '<th>Conta</th>' : ''}<th>Descrição</th><th>Forma</th><th>Parc.</th><th style="text-align:right">Entrada</th><th style="text-align:right">Saída</th>${c.comSaldo ? '<th style="text-align:right">Saldo</th>' : ''}</tr></thead>
+    <tbody>${linhas}</tbody></table></body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 350);
+}
 
 // As janelas suspensas NÃO fecham ao clicar fora delas nem com a tecla Esc:
 // só pelo botão Fechar/Cancelar/✕, para não perder o que foi digitado.
