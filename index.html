@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>C@P Consultoria — Sistema de Gestão de Compras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5254,11 +5257,30 @@ async function fetchAll(table, order='') {
   // Antes as páginas vinham uma de cada vez: com 5 mil registros eram 5 idas e
   // voltas em sequência. Agora buscamos a 1ª página e, se ela veio cheia,
   // disparamos as próximas em blocos simultâneos.
+  //
+  // [CORREÇÃO — divergência entre computadores] A paginação era ordenada só
+  // por uma coluna que se repete (dtcompra, data, mes, nome...). Quando
+  // vários registros têm o mesmo valor, o Postgres não garante a mesma ordem
+  // de uma consulta para outra — então um registro podia aparecer em DUAS
+  // páginas e outro em NENHUMA. Cada computador (e cada recarga) recebia um
+  // conjunto diferente e os totais divergiam. Agora o `id` entra como
+  // desempate, o que deixa a ordem única e estável.
+  // Além disso, uma página que falhava era tratada como "fim dos dados" e o
+  // resto era descartado em silêncio. Agora cada página é tentada de novo e,
+  // se ainda falhar, o usuário é avisado de que os dados estão incompletos.
   const limit = 1000;
   const PARALELO = 4;
-  const orderParam = order ? `order=${order}&` : '';
+  const orderParam = `order=${order ? order + ',' : ''}id&`;
   const fEmp = filtroEmpresaQuery(table);
-  const pagina = off => sbFetch(table, 'GET', null, `?${orderParam}limit=${limit}&offset=${off}${fEmp}`);
+  const pagina = async off => {
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const r = await sbFetch(table, 'GET', null, `?${orderParam}limit=${limit}&offset=${off}${fEmp}`);
+      if (r !== null) return r;
+      await new Promise(ok => setTimeout(ok, 400 * (tentativa + 1)));
+    }
+    _cargaIncompleta.push(table);
+    return null;
+  };
 
   const primeira = await pagina(0);
   if (!primeira || primeira.length === 0) return [];
@@ -5282,8 +5304,37 @@ async function fetchAll(table, order='') {
   return all;
 }
 
-async function loadAllData() {
-  showLoading(true);
+// Tabelas que falharam durante a última carga (para avisar o usuário).
+var _cargaIncompleta = [];
+
+// [CORREÇÃO] Lê TODAS as linhas da tabela `config` que casam com o filtro.
+// Antes eram consultas únicas com limit=5000/3000, mas o Supabase corta
+// qualquer resposta no "Max rows" do projeto (1000 por padrão) — e sem ordem
+// definida, cada computador recebia um pedaço DIFERENTE (por exemplo, baixas
+// parciais da Cobrança que sumiam em uma máquina e apareciam em outra).
+// Ordena por `key` e desempata por `id`, então a ordem é estável.
+async function fetchConfigTodos(filtro, ordem, maximo) {
+  ordem = ordem || 'key';
+  maximo = maximo || Infinity;
+  const limit = 1000;
+  let all = [], offset = 0;
+  while (all.length < maximo) {
+    const lote = await sbFetch('config', 'GET', null, `?${filtro}&order=${ordem},id&limit=${limit}&offset=${offset}`);
+    if (lote === null) {
+      if (offset === 0) return null;
+      _cargaIncompleta.push('config');
+      break;
+    }
+    all = all.concat(lote);
+    if (lote.length < limit) break;
+    offset += limit;
+  }
+  return maximo === Infinity ? all : all.slice(0, maximo);
+}
+
+async function loadAllData(silencioso) {
+  if (!silencioso) showLoading(true);
+  _cargaIncompleta = [];
   try {
     // Usa allSettled para que a falha de uma tabela não cancele as demais
     const results = await Promise.allSettled([
@@ -5308,15 +5359,17 @@ async function loadAllData() {
       fetchAll('reposicoes', 'dt_reposicao'), // 16
       fetchAll('empresas', 'nome'), // 17 — nunca filtrado por empresa
       // 18 — Custos fixos e suas vigências (guardados na tabela `config`)
-      sbFetch('config', 'GET', null, '?key=like.custofixo_*&limit=5000'),
+      fetchConfigTodos('key=like.custofixo_*'),
       // 19 — Cobrança: follow-ups e recebimentos parciais (tabela `config`)
-      sbFetch('config', 'GET', null, '?key=like.cobranca:*&limit=5000'),
+      fetchConfigTodos('key=like.cobranca:*'),
       // 20 — Modelos de mensagem de cobrança (WhatsApp)
       sbFetch('config', 'GET', null, '?key=eq.cobranca_mensagens&limit=1'),
       // 21 — Auditoria: histórico de alterações (tabela `config`)
-      sbFetch('config', 'GET', null, '?key=like.audit:*&order=key.desc&limit=3000'),
+      fetchConfigTodos('key=like.audit:*', 'key.desc', 3000),
       // 22 — Tipo de cliente (CPF/CNPJ) travado pelo admin para este login
-      (currentUser ? sbFetch('config', 'GET', null, `?key=eq.${encodeURIComponent(TIPODOC_PREFIX + currentUser.user)}&limit=1`) : Promise.resolve(null))
+      (currentUser ? sbFetch('config', 'GET', null, `?key=eq.${encodeURIComponent(TIPODOC_PREFIX + currentUser.user)}&limit=1`) : Promise.resolve(null)),
+      // 23 — Configurações compartilhadas por todos os computadores (juros, versão do sistema)
+      sbFetch('config', 'GET', null, `?key=in.(${JUROS_CFG_KEY},${VERSAO_CFG_KEY})`)
     ]);
 
     const val = (i) => results[i].status === 'fulfilled' ? results[i].value : null;
@@ -5388,16 +5441,141 @@ async function loadAllData() {
     db.recebimentos = (val(4) || []).map(x => ({...x, val: x.valor ?? x.val ?? 0}));
     db.metas = {};
     (val(5) || []).forEach(m => { db.metas[m.tipo] = { val: m.val, inicio: m.inicio, fim: m.fim }; });
+    // Configurações compartilhadas (antes ficavam só no navegador de cada um)
+    _aplicarConfigCompartilhada(val(23));
     popularSeletorEmpresa();
     populateEmpresaSelects();
     bumpDbVer(); // [OTIMIZADO] dados novos => reconstrói índices e parcelas
+    _ultimaCargaDados = Date.now();
     // Custos fixos sem data final: cria os meses que faltam até 12 meses à frente.
     try { await cfRenovarAutomatico(); } catch(e) { console.warn('Custos fixos (renovação):', e); }
   } catch(e) {
     console.error('Erro ao carregar dados:', e);
-    alert('Erro ao conectar ao banco de dados. Verifique a conexão.');
+    if (!silencioso) alert('Erro ao conectar ao banco de dados. Verifique a conexão.');
   }
-  showLoading(false);
+  if (!silencioso) showLoading(false);
+  _mostrarAvisoCargaIncompleta();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// SINCRONIZAÇÃO ENTRE COMPUTADORES
+// ----------------------------------------------------------------------
+// 1) Versão do sistema: cada cópia do index.html sabe a própria versão.
+//    Quando alguém abre uma versão mais nova, ela grava o número no banco;
+//    os computadores que ainda estão com um arquivo antigo (ou com a página
+//    antiga em cache) passam a mostrar uma faixa pedindo para atualizar.
+//    Arquivos diferentes = cálculos diferentes = resultados diferentes.
+// 2) Juros por atraso: a taxa ficava salva só no navegador; agora fica na
+//    tabela `config` e vale para todos.
+// 3) Atualização automática: os dados eram lidos só no login. Agora a
+//    página relê o banco ao voltar para a aba e a cada poucos minutos,
+//    sempre que nenhum formulário estiver aberto.
+// ══════════════════════════════════════════════════════════════════════
+const APP_VERSAO = 100;               // ⚠️ AUMENTE este número a cada nova versão do arquivo
+const VERSAO_CFG_KEY = 'app_versao';
+const JUROS_CFG_KEY = 'juros_global';
+var _jurosGlobalServidor = null;
+var _ultimaCargaDados = 0;
+var _versaoServidor = 0;
+
+function _aplicarConfigCompartilhada(rows) {
+  let juros = null, versao = 0;
+  (rows || []).forEach(c => {
+    let v = c.value;
+    try { v = JSON.parse(c.value); } catch(e) {}
+    if (c.key === JUROS_CFG_KEY) juros = parseFloat(v);
+    if (c.key === VERSAO_CFG_KEY) versao = parseInt(v) || 0;
+  });
+  if (juros !== null && !isNaN(juros)) {
+    _jurosGlobalServidor = juros;
+  } else {
+    // Primeira vez: leva para o banco a taxa que estava neste navegador.
+    const local = parseFloat(localStorage.getItem('477_juros_global')) || 0;
+    _jurosGlobalServidor = local;
+    if (local > 0) _gravarConfig(JUROS_CFG_KEY, local);
+  }
+  _versaoServidor = versao;
+  if (APP_VERSAO > versao) {
+    _gravarConfig(VERSAO_CFG_KEY, APP_VERSAO);   // esta é a versão mais nova em uso
+    _versaoServidor = APP_VERSAO;
+  }
+  _mostrarAvisoVersao();
+}
+
+async function _gravarConfig(key, valor) {
+  const value = JSON.stringify(valor);
+  const existe = await sbFetch('config', 'GET', null, `?key=eq.${encodeURIComponent(key)}&select=key&limit=1`);
+  if (existe && existe.length) return sbFetch('config', 'PATCH', { value }, `?key=eq.${encodeURIComponent(key)}`);
+  return sbFetch('config', 'POST', { id: uid(), key, value });
+}
+
+function _faixaAviso(id, cor, html) {
+  let el = document.getElementById(id);
+  if (!html) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = id;
+    el.style.cssText = `position:fixed;left:50%;transform:translateX(-50%);z-index:9998;max-width:92vw;padding:10px 16px;border-radius:10px;font:600 13px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;gap:12px;align-items:center;background:${cor.bg};color:${cor.fg};border:1px solid ${cor.bd}`;
+    el.style.top = id === 'aviso-versao' ? '12px' : '60px';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = html;
+}
+
+function _mostrarAvisoVersao() {
+  if (_versaoServidor > APP_VERSAO) {
+    _faixaAviso('aviso-versao', { bg:'#fef2f2', fg:'#991b1b', bd:'#fca5a5' },
+      `⚠️ Este computador está com uma versão ANTIGA do sistema (v${APP_VERSAO}; a atual é v${_versaoServidor}). Os resultados podem não bater com os outros computadores. Abra o arquivo index.html mais recente ou pressione Ctrl+Shift+R.
+       <button onclick="location.reload(true)" style="background:#991b1b;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:600">Recarregar</button>`);
+  } else {
+    _faixaAviso('aviso-versao', null, '');
+  }
+}
+
+function _mostrarAvisoCargaIncompleta() {
+  const t = [...new Set(_cargaIncompleta)];
+  if (!t.length) { _faixaAviso('aviso-carga', null, ''); return; }
+  _faixaAviso('aviso-carga', { bg:'#fffbeb', fg:'#92400e', bd:'#fcd34d' },
+    `⚠️ Nem todos os dados foram carregados (${t.join(', ')}). Os totais podem estar incompletos.
+     <button onclick="atualizarDadosAgora()" style="background:#92400e;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:600">Tentar de novo</button>`);
+}
+
+// Só atualiza sozinho se a pessoa não estiver no meio de um cadastro.
+function _podeAtualizarSozinho() {
+  if (!currentUser) return false;
+  if (document.querySelector('.modal.open, .modal-overlay.open, .form-panel.open, .cal-detail-overlay.open, [id^="modal"].open')) return false;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'search' && !/busca|filtro|search/i.test(a.id || '')) return false;
+  return true;
+}
+
+var _atualizandoDados = false;
+async function atualizarDadosAgora(silencioso) {
+  if (_atualizandoDados) return;
+  _atualizandoDados = true;
+  try {
+    await loadAllData(!!silencioso);
+    renderPaginaAtual();
+    if (typeof carregarJurosGlobal === 'function') carregarJurosGlobal();
+  } finally {
+    _atualizandoDados = false;
+  }
+}
+
+const ATUALIZAR_A_CADA_MS = 3 * 60 * 1000;   // 3 minutos
+function iniciarSincronizacaoAutomatica() {
+  if (window._syncIniciado) return;
+  window._syncIniciado = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible'
+        && Date.now() - _ultimaCargaDados > 30 * 1000
+        && _podeAtualizarSozinho()) atualizarDadosAgora(true);
+  });
+  setInterval(() => {
+    if (document.visibilityState === 'visible'
+        && Date.now() - _ultimaCargaDados > ATUALIZAR_A_CADA_MS
+        && _podeAtualizarSozinho()) atualizarDadosAgora(true);
+  }, 60 * 1000);
 }
 
 function showLoading(on) {
@@ -8654,12 +8832,16 @@ function backupProximaData() {
   return null;
 }
 
+// Tabelas sem coluna `id` garantida (não recebem ordenação por id).
+const _BKP_SEM_ID = { metas: 1, perfis: 1 };
 // Busca uma tabela inteira, sem o filtro da empresa ativa (backup é de tudo).
 async function _fetchTabelaCompleta(tabela) {
   const limit = 1000;
   let all = [], offset = 0;
   while (true) {
-    const lote = await sbFetch(tabela, 'GET', null, `?limit=${limit}&offset=${offset}`);
+    // [CORREÇÃO] ordem estável — sem ela, a paginação pode repetir/pular linhas.
+    const ord = _BKP_SEM_ID[tabela] ? '' : 'order=id&';
+    const lote = await sbFetch(tabela, 'GET', null, `?${ord}limit=${limit}&offset=${offset}`);
     if (lote === null) throw new Error('Falha ao ler ' + tabela);
     all = all.concat(lote);
     if (lote.length < limit) break;
@@ -9787,7 +9969,7 @@ function renderDashboard() {
 let dreMetas = {};
 async function carregarDreMetas() {
   try {
-    const rows = await sbFetch('config', 'GET', null, '?key=like.dre_metas:*');
+    const rows = await fetchConfigTodos('key=like.dre_metas:*');
     dreMetas = {};
     (rows || []).forEach(c => {
       const ano = c.key.split(':')[1];
@@ -9826,7 +10008,7 @@ async function salvarDreMetasAno(ano) {
 // com key começando em "dre_metas:" — incluindo duplicatas (sobra do bug
 // antigo de DELETE+POST) e o valor exato que está gravado em cada uma.
 window.diagMetas = async function() {
-  const rows = await sbFetch('config', 'GET', null, '?key=like.dre_metas:*&select=*');
+  const rows = await fetchConfigTodos('key=like.dre_metas:*&select=*');
   console.log('[diagMetas] resposta bruta do Supabase:', rows);
   if (rows === null) {
     console.warn('[diagMetas] GET falhou (veja o erro logo acima, do sbFetch). Provável causa: RLS de SELECT na tabela "config" bloqueando a leitura.');
@@ -10937,7 +11119,7 @@ async function renderUsuariosAdmin() {
   await loadPerfis();
   const container = document.getElementById('users-list');
   if (!container) return;
-  const tdRows = await sbFetch('config', 'GET', null, '?key=like.tipodoc:*&limit=1000');
+  const tdRows = await fetchConfigTodos('key=like.tipodoc:*');
   const tdMapa = {};
   (tdRows || []).forEach(r => { tdMapa[String(r.key).slice(TIPODOC_PREFIX.length)] = String(r.value || '').replace(/"/g, ''); });
 
@@ -13051,7 +13233,7 @@ function parseContabil(s) {
 
 async function carregarVarEstoque() {
   try {
-    const rows = await sbFetch('config', 'GET', null, '?key=like.var_estoque:*');
+    const rows = await fetchConfigTodos('key=like.var_estoque:*');
     dreVarEstoque = {};
     (rows || []).forEach(c => {
       const ano = c.key.split(':')[1];
@@ -15174,13 +15356,26 @@ async function deleteTransferencia(id) {
 // ══════════════════════════════════════════════════════════════════
 const JUROS_KEY = '477_juros_global';
 
+// [CORREÇÃO] A taxa agora vem do banco (igual para todos os computadores).
+// O localStorage só é usado como reserva se o banco ainda não respondeu.
 function getJurosGlobal() {
+  if (_jurosGlobalServidor !== null) return _jurosGlobalServidor || 0;
   return parseFloat(localStorage.getItem(JUROS_KEY)) || 0;
 }
+var _jurosSalvarTimer = null;
 function salvarJurosGlobal() {
   const el = document.getElementById('juros-taxa-global');
-  if (el) localStorage.setItem(JUROS_KEY, el.value || '0');
+  if (!el) return;
+  const v = parseFloat(String(el.value || '0').replace(',', '.')) || 0;
+  _jurosGlobalServidor = v;
+  try { localStorage.setItem(JUROS_KEY, String(v)); } catch(e) {}
   renderAReceber();
+  // Espera a pessoa terminar de digitar antes de gravar no banco.
+  clearTimeout(_jurosSalvarTimer);
+  _jurosSalvarTimer = setTimeout(async () => {
+    const r = await _gravarConfig(JUROS_CFG_KEY, v);
+    if (r === null) alert('❌ A taxa de juros não foi salva no banco.' + sbErroMsg());
+  }, 800);
 }
 function carregarJurosGlobal() {
   const el = document.getElementById('juros-taxa-global');
@@ -15476,6 +15671,7 @@ async function initApp() {
   if (fbMesEl) fbMesEl.value = String(new Date().getMonth() + 1);
   setTimeout(loadMetaInputs, 100);
   setTimeout(carregarJurosGlobal, 200);
+  iniciarSincronizacaoAutomatica();   // relê o banco ao voltar para a aba / a cada 3 min
   applyNavPermissions();
   // Backup automático diário: roda em segundo plano, sem travar a tela
   // nem avisar o usuário; só baixa algo se ainda não tiver rodado hoje.
@@ -18085,7 +18281,7 @@ function ajusteCpvEstoque(ano, m) {
 function variacaoEstoqueExibida(ano, m) { return -ajusteCpvEstoque(ano, m); }
 
 async function carregarSaldosEstoque() {
-  const rows = await sbFetch('config', 'GET', null, '?key=like.estoque_saldos:*');
+  const rows = await fetchConfigTodos('key=like.estoque_saldos:*');
   if (rows === null) return;
   dreEstoqueSaldos = {};
   rows.forEach(c => {
