@@ -407,6 +407,7 @@ th.ef-th { padding:8px 8px 8px 12px; }
 .filter-row .form-group { margin-bottom:0; min-width:140px; }
 .empty-state { text-align:center; padding:40px; color:#a8a29e; font-size:14px; }
 .actions { display:flex; gap:6px; }
+.actions .btn-sm { white-space:nowrap; }
 .modal-overlay { position:fixed; inset:0; background:rgba(15,30,58,0.5); z-index:200; display:flex; align-items:center; justify-content:center; display:none; }
 .modal-overlay.open { display:flex; }
 .modal { background:#fff; border:1px solid #e7e5e4; border-radius:var(--radius2); padding:32px; width:620px; max-width:95vw; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(26,62,122,0.18); }
@@ -653,6 +654,7 @@ body.sem-editar button[onclick^="editLancamento("], body.sem-editar button[oncli
 body.sem-editar button[onclick^="editarDoDetalhe("], body.sem-editar button[onclick^="editarDoDetalheDre("],
 body.sem-estornar button[onclick^="estornarPago("], body.sem-estornar button[onclick^="estornarRecebido("] { display:none !important; }
 body.sem-excluir button[onclick^="deleteLancamento("], body.sem-excluir button[onclick^="deleteLancReceber("],
+body.sem-excluir button[onclick^="excluirParcela("],
 body.sem-excluir button[onclick^="deleteDfcLancamento("], body.sem-excluir button[onclick^="excluirDoDetalhe("],
 body.sem-excluir button[onclick^="excluirDoDetalheDre("], body.sem-excluir #btn-excluir-conciliacao-receber { display:none !important; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
@@ -4927,6 +4929,26 @@ tr.cob-dia-vazio > td {
   </div>
 </div>
 
+<!-- ══ MODAL EXCLUIR PARCELA / LANÇAMENTO ══ -->
+<div class="modal-overlay" id="modal-excluir-parcela">
+  <div class="modal" style="width:440px;">
+    <div class="modal-title">🗑️ Excluir</div>
+    <input type="hidden" id="exp-tipo" />
+    <input type="hidden" id="exp-lanc-id" />
+    <input type="hidden" id="exp-parc" />
+    <div id="exp-info" style="font-size:13px;color:#57534e;background:#faf9f8;border:1px solid #e7e5e4;border-radius:8px;padding:10px 12px;margin-bottom:14px;line-height:1.5"></div>
+    <p style="font-size:13px;color:#57534e;margin-bottom:12px;">Este lançamento é parcelado. O que você quer excluir?</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-danger" id="exp-btn-parcela" onclick="confirmarExcluirParcela('parcela')">Só esta parcela</button>
+      <button class="btn btn-danger" id="exp-btn-tudo" onclick="confirmarExcluirParcela('tudo')">O lançamento inteiro</button>
+    </div>
+    <p style="font-size:11px;color:#a8a29e;margin-bottom:4px;">Ao excluir só esta parcela, as demais continuam com as mesmas datas, valores e situação (paga/recebida ou em aberto). O valor total do lançamento diminui no valor da parcela excluída.</p>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-excluir-parcela')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══ MODAL CADASTRAR FORMA DE PAGAMENTO ══ -->
 <div class="modal-overlay" id="modal-nova-forma-pag">
   <div class="modal" style="width:380px;">
@@ -8092,9 +8114,9 @@ async function updateLancamento() {
   closeModal('modal-lanc'); renderLancamentos(); renderApagar(); renderPagas(); renderCustosFixos();
 }
 
-async function deleteLancamento(id) {
+async function deleteLancamento(id, jaConfirmado) {
   if (!exigirAcao('acao:excluir')) return;
-  if(!confirm('Excluir este lançamento?')) return;
+  if(!jaConfirmado && !confirm('Excluir este lançamento?')) return;
   const baseCf = db.lancamentos.find(x => x.id === id);
   if (baseCf && cfEhCustoFixo(id)) {
     const temFuturos = ((cfDadosDoLanc(id) || {}).gerados || []).length > 0;
@@ -8103,9 +8125,11 @@ async function deleteLancamento(id) {
     }
     await cfSalvarNoBanco(id, false, []);
   }
-  await sbFetch('lancamentos', 'DELETE', null, `?id=eq.${id}`);
+  const okDel = await sbFetch('lancamentos', 'DELETE', null, `?id=eq.${id}`);
+  if (!okDel) { alert('❌ Não foi possível excluir o lançamento no banco de dados.' + sbErroMsg()); return; }
   db.lancamentos = db.lancamentos.filter(x=>x.id!==id);
-  renderLancamentos(); renderApagar(); renderCustosFixos();
+  bumpDbVer();
+  renderLancamentos(); renderApagar(); renderPagas(); renderCustosFixos();
 }
 
 // ══════════════════════════════════════════
@@ -8798,6 +8822,7 @@ function renderApagar() {
       <td class="actions">
         <button class="btn btn-secondary btn-sm" onclick="editLancamento('${p.lancId}')">Editar</button>
         <button class="btn btn-primary btn-sm" onclick="marcarPago('${p.lancId}', ${p.parcIdx})">Marcar Pago</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirParcela('pagar','${p.lancId}', ${p.parcIdx})" title="Excluir">🗑️ Excluir</button>
       </td>
     </tr>`;
   }).join('');
@@ -9800,7 +9825,11 @@ function renderPagas() {
       <td>${_bancoCelula(p.banco)}</td>
       <td style="font-family:DM Mono,monospace;font-size:12px">${p.nf||'—'}</td>
       <td>${finBadge}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="estornarPago('${p.lancId}', ${p.parcIdx})" title="Desfazer pagamento">↩ Estornar</button></td>
+      <td class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="editLancamento('${p.lancId}')">Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="estornarPago('${p.lancId}', ${p.parcIdx})" title="Desfazer pagamento">↩ Estornar</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirParcela('pagar','${p.lancId}', ${p.parcIdx})" title="Excluir">🗑️ Excluir</button>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -12127,14 +12156,149 @@ async function updateLancReceber() {
   // Se a empresa foi trocada para uma diferente da ativa no seletor, o
   // registro tem que sumir da lista atual (senão fica aparecendo na empresa errada).
   if (!pertenceEmpresaAtiva(l.empresa_id)) db.lancreceber = db.lancreceber.filter(x => x.id !== l.id);
-  closeModal('modal-lancreceber'); renderLancReceber();
+  bumpDbVer();
+  closeModal('modal-lancreceber'); renderLancReceber(); renderAReceber(); renderRecebido();
 }
-async function deleteLancReceber(id) {
+async function deleteLancReceber(id, jaConfirmado) {
   if (!exigirAcao('acao:excluir')) return;
-  if(!confirm('Excluir este lançamento?')) return;
-  await sbFetch('lancreceber','DELETE',null,`?id=eq.${id}`);
+  if(!jaConfirmado && !confirm('Excluir este lançamento?')) return;
+  const okDel = await sbFetch('lancreceber','DELETE',null,`?id=eq.${id}`);
+  if (!okDel) { alert('❌ Não foi possível excluir o lançamento no banco de dados.' + sbErroMsg()); return; }
   db.lancreceber=db.lancreceber.filter(x=>x.id!==id);
+  bumpDbVer();
   renderLancReceber(); renderAReceber(); renderRecebido(); renderDashboard();
+}
+
+// ══════════════════════════════════════════
+// EXCLUIR PARCELA (Contas a Pagar, Contas Pagas, Contas a Receber, Contas Recebidas)
+// Lançamento de 1 parcela: pede confirmação e exclui o lançamento.
+// Lançamento parcelado: pergunta se exclui só a parcela ou o lançamento inteiro.
+// ══════════════════════════════════════════
+function _expLanc(tipo, id) {
+  return tipo === 'receber' ? db.lancreceber.find(x => x.id === id) : db.lancamentos.find(x => x.id === id);
+}
+function excluirParcela(tipo, lancId, parcIdx) {
+  if (!exigirAcao('acao:excluir')) return;
+  const l = _expLanc(tipo, lancId);
+  if (!l) return;
+  const n = l.parcelas || 1;
+  const nome = tipo === 'receber' ? getClienteNome(l.cliente) : getFornNome(l.forn);
+  const prod = l.prod ? (tipo === 'receber' ? getProdVendaNome(l.prod) : getProdNome(l.prod)) : '';
+  const parc = (tipo === 'receber' ? getParcelasReceber(true).concat(getParcelasReceber(false)) : getParcelas(true).concat(getParcelas(false)))
+    .find(p => p.lancId === lancId && p.parcIdx === parcIdx);
+  if (n <= 1) {
+    const desc = `${nome}${prod ? ' — ' + prod : ''}\nValor: ${fmtBRL(l.valor || 0)}${l.nf ? '\nNF: ' + l.nf : ''}`;
+    if (!confirm('Excluir este lançamento?\n\n' + desc + '\n\nEssa ação não pode ser desfeita por aqui.')) return;
+    if (tipo === 'receber') deleteLancReceber(lancId, true); else deleteLancamento(lancId, true);
+    return;
+  }
+  document.getElementById('exp-tipo').value = tipo;
+  document.getElementById('exp-lanc-id').value = lancId;
+  document.getElementById('exp-parc').value = parcIdx;
+  document.getElementById('exp-info').innerHTML =
+    `<b>${nome}</b>${prod ? ' — ' + prod : ''}<br>` +
+    `Parcela <b>${parcIdx}/${n}</b>${parc ? ' · ' + fmtBRL(parc.valParc || 0) + ' · venc. ' + fmtDate(parc.venc) : ''}<br>` +
+    `Total do lançamento: <b>${fmtBRL(l.valor || 0)}</b>${l.nf ? ' · NF ' + l.nf : ''}`;
+  document.getElementById('exp-btn-parcela').textContent = `Só esta parcela (${parcIdx}/${n})`;
+  document.getElementById('exp-btn-tudo').textContent = `O lançamento inteiro (todas as ${n} parcelas)`;
+  openModal('modal-excluir-parcela');
+}
+
+async function confirmarExcluirParcela(modo) {
+  if (!exigirAcao('acao:excluir')) return;
+  const tipo = document.getElementById('exp-tipo').value;
+  const lancId = document.getElementById('exp-lanc-id').value;
+  const parcIdx = parseInt(document.getElementById('exp-parc').value) || 1;
+  const l = _expLanc(tipo, lancId);
+  if (!l) { closeModal('modal-excluir-parcela'); return; }
+  const n = l.parcelas || 1;
+
+  if (modo === 'tudo' || n <= 1) {
+    if (!confirm(`Excluir o lançamento inteiro, com todas as ${n} parcelas?`)) return;
+    closeModal('modal-excluir-parcela');
+    if (tipo === 'receber') await deleteLancReceber(lancId, true); else await deleteLancamento(lancId, true);
+    return;
+  }
+
+  if (!confirm(`Excluir só a parcela ${parcIdx}/${n}?`)) return;
+
+  // Monta a lista completa das parcelas (datas, valores e situação), já com
+  // os valores calculados para as parcelas que não tinham nada gravado.
+  const { datas, valores, pagos, dtpagos } = _parseParcelas(l.parcela_datas);
+  const dtpBase = l.dtprev;
+  const lista = [];
+  for (let i = 1; i <= n; i++) {
+    lista.push({
+      data: datas[i-1] || (tipo === 'receber' ? parcelaVencimentoReceber(dtpBase, i) : parcelaVencimento(dtpBase, i, n)) || null,
+      valor: (valores[i-1] != null) ? valores[i-1] : ((l.valor || 0) / n),
+      pago: pagos[i-1] === true,
+      dtpago: dtpagos[i-1] || ''
+    });
+  }
+  lista.splice(parcIdx - 1, 1);
+  const novoN = lista.length;
+  const r2 = v => Math.round(v * 100) / 100;
+  const novoValor = r2(lista.reduce((s, x) => s + (parseFloat(x.valor) || 0), 0));
+  const todasPagas = lista.every(x => x.pago);
+  const ultimaData = lista.map(x => x.dtpago).filter(Boolean).sort().pop() || '';
+
+  const anterior = Object.assign({}, l);
+  const campoPago = tipo === 'receber' ? 'recebido' : 'pago';
+  const campoDt = tipo === 'receber' ? 'dtrecebido' : 'dtpago';
+  const patch = { parcelas: novoN, valor: novoValor };
+  if (novoN === 1) {
+    // Volta a ser um lançamento de parcela única: a situação fica nos campos do lançamento.
+    const u = lista[0];
+    patch.dtprev = u.data || l.dtprev || '';
+    patch.parcela_datas = null;
+    patch[campoPago] = u.pago ? 'sim' : 'nao';
+    patch[campoDt] = u.pago ? (u.dtpago || '') : '';
+  } else {
+    patch.dtprev = lista[0].data || l.dtprev || '';
+    patch.parcela_datas = JSON.stringify({
+      datas: lista.map(x => x.data),
+      valores: lista.map(x => r2(parseFloat(x.valor) || 0)),
+      pagos: lista.map(x => x.pago),
+      dtpagos: lista.map(x => x.pago ? x.dtpago : '')
+    });
+    patch[campoPago] = todasPagas ? 'sim' : 'nao';
+    patch[campoDt] = todasPagas ? ultimaData : '';
+  }
+
+  const ok = await sbFetch(tipo === 'receber' ? 'lancreceber' : 'lancamentos', 'PATCH', patch, `?id=eq.${lancId}`);
+  if (!ok) { alert('❌ Não foi possível excluir a parcela no banco de dados.' + sbErroMsg()); return; }
+  Object.assign(l, patch);
+  bumpDbVer();
+
+  if (tipo === 'receber') {
+    // Follow-ups e baixas de cobrança são guardados por número da parcela:
+    // a parcela excluída perde os seus e as seguintes "sobem" uma posição.
+    try {
+      if (typeof cobrancaDados !== 'undefined' && typeof cobSalvar === 'function') {
+        const temAlgo = i => { const r = cobrancaDados[_cobKey(lancId, i)]; return r && ((r.followups||[]).length || (r.baixas||[]).length); };
+        let mexer = false;
+        for (let i = parcIdx; i <= n; i++) if (temAlgo(i)) { mexer = true; break; }
+        if (mexer) {
+          for (let i = parcIdx; i < n; i++) {
+            cobrancaDados[_cobKey(lancId, i)] = cobrancaDados[_cobKey(lancId, i + 1)] || { followups: [], baixas: [] };
+            await cobSalvar(lancId, i);
+          }
+          cobrancaDados[_cobKey(lancId, n)] = { followups: [], baixas: [] };
+          await cobSalvar(lancId, n);
+        }
+      }
+    } catch (e) { console.warn('Ajuste da cobrança após excluir parcela:', e); }
+  } else if (typeof cfRegistrarAjusteMes === 'function') {
+    try { await cfRegistrarAjusteMes(l, anterior); } catch (e) { console.warn(e); }
+  }
+
+  closeModal('modal-excluir-parcela');
+  if (tipo === 'receber') {
+    renderLancReceber(); renderAReceber(); renderRecebido(); renderDashboard();
+    if (typeof renderCobranca === 'function') renderCobranca();
+  } else {
+    renderLancamentos(); renderApagar(); renderPagas(); renderCustosFixos(); renderDashboard();
+  }
 }
 
 // Exclui vários registros de uma tabela em lotes (usando filtro id=in.(...))
@@ -12323,6 +12487,7 @@ function renderAReceber() {
       <td class="actions">
         <button class="btn btn-secondary btn-sm" onclick="editLancReceber('${p.lancId}')">Editar</button>
         <button class="btn btn-primary btn-sm" onclick="marcarRecebido('${p.lancId}', ${p.parcIdx})">Marcar Recebido</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirParcela('receber','${p.lancId}', ${p.parcIdx})" title="Excluir">🗑️ Excluir</button>
       </td>
     </tr>`;
   }).join('');
@@ -12506,7 +12671,11 @@ function renderRecebido() {
       <td>${_bancoCelula(p.banco)}</td>
       <td style="font-size:12px">${p.nf||'—'}</td>
       <td>${finBadge}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="estornarRecebido('${p.lancId}', ${p.parcIdx})" title="Desfazer recebimento">↩ Estornar</button></td>
+      <td class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="editLancReceber('${p.lancId}')">Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="estornarRecebido('${p.lancId}', ${p.parcIdx})" title="Desfazer recebimento">↩ Estornar</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirParcela('receber','${p.lancId}', ${p.parcIdx})" title="Excluir">🗑️ Excluir</button>
+      </td>
     </tr>`;
   }).join('');
 }
