@@ -1590,6 +1590,14 @@ tr.cob-dia-vazio > td {
 .cxb-ic svg { width:15px; height:15px; }
 .cxb-ic:hover { background:#1c1917; border-color:#1c1917; color:#fff; }
 .cxb-ic.del:hover { background:#dc2626; border-color:#dc2626; }
+.cxb-ic.lck.on { background:#fef3c7; border-color:#fcd34d; color:#b45309; }
+.cxb-ic.lck:hover { background:#b45309; border-color:#b45309; color:#fff; }
+.cxb-card.bloq { background:repeating-linear-gradient(135deg,#fff 0 14px,#fafaf9 14px 28px); border-color:#fcd34d; }
+.cxb-card.bloq::before { background:#d6d3d1; }
+.cxb-card.bloq .cxb-logo, .cxb-card.bloq .cxb-spark, .cxb-card.bloq .cxb-share { filter:grayscale(1); opacity:.6; }
+.cxb-card.bloq .cxb-saldo { color:#78716c; }
+.cxb-bloq-faixa { display:flex; align-items:center; gap:6px; margin:-6px -6px 0; padding:6px 10px; border-radius:9px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:700; cursor:pointer; line-height:1.25; }
+.cxb-bloq-faixa svg { width:13px; height:13px; flex-shrink:0; }
 .cxb-add { border:1.5px dashed #d6d3d1; border-radius:16px; background:transparent; min-height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#a8a29e; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; transition:.15s; }
 .cxb-add:hover { border-color:#ea580c; color:#ea580c; background:#fff7ed; }
 .cxb-add span { width:44px; height:44px; border-radius:50%; background:#f5f5f4; display:flex; align-items:center; justify-content:center; font-size:22px; transition:.15s; }
@@ -5775,7 +5783,7 @@ async function loadAllData(silencioso) {
       fetchAll('transferencias', 'data'),     // 13
       // Formas de pagamento/recebimento cadastradas pelo usuário (além das padrão).
       // Guardadas na tabela "config" que já existe — sem tabela nova.
-      sbFetch('config', 'GET', null, '?key=in.(formas_pagamento,formas_recebimento,motivos_cancelamento,motivos_reposicao)'), // 14
+      sbFetch('config', 'GET', null, '?key=in.(formas_pagamento,formas_recebimento,motivos_cancelamento,motivos_reposicao,bancos_bloqueados)'), // 14
       fetchAll('pedidos_cancelados', 'dt_cancelamento'), // 15
       fetchAll('reposicoes', 'dt_reposicao'), // 16
       fetchAll('empresas', 'nome'), // 17 — nunca filtrado por empresa
@@ -5814,6 +5822,12 @@ async function loadAllData(silencioso) {
       if (c.key === 'formas_recebimento')    formasRecebExtra  = lista;
       if (c.key === 'motivos_cancelamento')  motivosCancelExtra = lista;
       if (c.key === 'motivos_reposicao')     motivosRepoExtra   = lista;
+    });
+    // Contas bancárias bloqueadas (não aceitam novos pagamentos/recebimentos)
+    bancosBloqueados = new Set();
+    (val(14) || []).forEach(c => {
+      if (c.key !== 'bancos_bloqueados') return;
+      try { (JSON.parse(c.value) || []).forEach(id => bancosBloqueados.add(id)); } catch(e) {}
     });
     db.custosfixos = {};
     (val(18) || []).forEach(c => {
@@ -7381,6 +7395,7 @@ async function saveLancamento() {
   const pago = document.getElementById('l-pago').value;
   const banco = document.getElementById('l-banco').value;
   if (!validarBancoObrigatorio(pago, banco)) return;
+  if (!validarBancoLiberado(banco, pago === 'sim', null)) return;
   // Data do pagamento é obrigatória quando o lançamento já nasce pago — sem ela
   // a parcela cai em "Contas Pagas" sem data e some do fluxo de caixa por dia.
   const dtpagoNovo = campoValor('l-dtpago');
@@ -8091,6 +8106,7 @@ async function updateLancamento() {
   const pago = document.getElementById('edit-pago').value;
   const banco = document.getElementById('edit-banco') ? document.getElementById('edit-banco').value : (l.banco||'');
   if (!validarBancoObrigatorio(pago, banco)) return;
+  if (!validarBancoLiberado(banco, pago === 'sim', { banco: l.banco || '', pago: l.pago })) return;
   const dtpagoEdit = campoValor('edit-dtpago');
   if (!validarDataPagamentoObrigatoria(pago, dtpagoEdit, 'edit-dtpago')) return;
   const ehCustoFixoEdit = !!(document.getElementById('edit-custofixo') && document.getElementById('edit-custofixo').checked);
@@ -8592,7 +8608,7 @@ function enhanceSearchableSelect(select, opts) {
     function renderLista(filtro) {
       const termoBruto = (filtro || '').trim();
       const termo = normText(termoBruto);
-      const opcoes = Array.from(select.options).map(o => ({ value: o.value, label: o.text }));
+      const opcoes = Array.from(select.options).filter(o => !o.hidden).map(o => ({ value: o.value, label: o.text }));
       let filtradas;
       if (!termo) filtradas = opcoes;
       else {
@@ -8879,7 +8895,7 @@ function marcarPago(id, parcIdx) {
   const selPagForma = document.getElementById('modal-pago-tipo-pag');
   selPagForma.innerHTML = _montarOptsFormas(getFormasPagamento(), l.tipo_pag || '', '+ Cadastrar nova forma de pagamento...');
   selPagForma.value = l.tipo_pag || '';
-  document.getElementById('modal-pago-banco').value = l.banco || '';
+  document.getElementById('modal-pago-banco').value = bancoParaUso(l.banco);
   openModal('modal-pago');
 }
 
@@ -8906,8 +8922,10 @@ async function confirmarPago() {
   if(!dtpago) { alert('Informe a data do pagamento.'); return; }
   if (dataFuturaBloqueada(dtpago, 'Data do Pagamento', 'modal-pago-data')) return;
   if(!banco) { alert('Selecione o banco/conta de onde o valor foi pago.'); return; }
+  if (!validarBancoLiberado(banco, true, null)) return;
   const l = db.lancamentos.find(x=>x.id===id);
   if(!l) return;
+  if (!confirmarTrocaDeContaBloqueada(l, banco, parcIdx)) return;
   const n = l.parcelas || 1;
   // Guarda o estado anterior para poder reverter caso a gravação no banco falhe.
   const anterior = { banco: l.banco, tipo_pag: l.tipo_pag, parcela_datas: l.parcela_datas, pago: l.pago, dtpago: l.dtpago };
@@ -8982,6 +9000,7 @@ async function confirmarMarcarPagoMassa() {
   if (dataAte > _hojeLocal()) { alert('❌ A data "Até" não pode ser depois de hoje.\n\nCada parcela recebe como data de pagamento o próprio vencimento, e não é permitido lançar pagamento com data futura.'); const el = document.getElementById('mp-data-ate'); if (el) el.focus(); return; }
   if (dataDe > dataAte) { alert('A data "De" não pode ser depois da data "Até".'); return; }
   if (!banco) { alert('Selecione o banco/conta.'); return; }
+  if (!validarBancoLiberado(banco, true, null)) return;
 
   const alvo = getParcelas(false).filter(p => p.venc && p.venc >= dataDe && p.venc <= dataAte);
   if (!alvo.length) { alert('Nenhuma parcela em aberto foi encontrada nesse período de vencimento.'); return; }
@@ -9080,6 +9099,7 @@ async function confirmarMarcarRecebidoMassa() {
   if (dataAte > _hojeLocal()) { alert('❌ A data "Até" não pode ser depois de hoje.\n\nCada parcela recebe como data de recebimento o próprio vencimento, e não é permitido lançar recebimento com data futura.'); const el = document.getElementById('mr-data-ate'); if (el) el.focus(); return; }
   if (dataDe > dataAte) { alert('A data "De" não pode ser depois da data "Até".'); return; }
   if (!banco) { alert('Selecione o banco/conta.'); return; }
+  if (!validarBancoLiberado(banco, true, null)) return;
 
   const alvo = getParcelasReceber(false).filter(p => p.venc && p.venc >= dataDe && p.venc <= dataAte);
   if (!alvo.length) { alert('Nenhuma parcela em aberto foi encontrada nesse período de vencimento.'); return; }
@@ -11991,6 +12011,7 @@ async function saveLancReceber() {
   const recebido=document.getElementById('lr-recebido').value;
   const banco=document.getElementById('lr-banco').value;
   if (!validarBancoObrigatorio(recebido, banco)) return;
+  if (!validarBancoLiberado(banco, recebido === 'sim', null)) return;
   const dtrecNovo = campoValor('lr-dtrecebido');
   if (!validarDataRecebimentoObrigatoria(recebido, dtrecNovo, 'lr-dtrecebido')) return;
   const empresa_id = empresaDoForm('lr-empresa');
@@ -12168,6 +12189,7 @@ async function updateLancReceber() {
   const recebido=document.getElementById('elr-recebido').value;
   const banco = document.getElementById('elr-banco') ? document.getElementById('elr-banco').value : (l.banco||'');
   if (!validarBancoObrigatorio(recebido, banco)) return;
+  if (!validarBancoLiberado(banco, recebido === 'sim', { banco: l.banco || '', pago: l.recebido })) return;
   const dtrecEdit = campoValor('elr-dtrecebido');
   if (!validarDataRecebimentoObrigatoria(recebido, dtrecEdit, 'elr-dtrecebido')) return;
   const _empLR = empresaDoForm('elr-empresa');
@@ -12555,7 +12577,7 @@ function marcarRecebido(id, parcIdx) {
   const selRecForma = document.getElementById('modal-recebido-tipo-pag');
   selRecForma.innerHTML = _montarOptsFormas(getFormasRecebimento(), l.tipo_pag || '', '+ Cadastrar nova forma de recebimento...');
   selRecForma.value = l.tipo_pag || '';
-  document.getElementById('modal-recebido-banco').value=l.banco || '';
+  document.getElementById('modal-recebido-banco').value=bancoParaUso(l.banco);
   openModal('modal-recebido');
 }
 function usarVencimentoReceber() {
@@ -12572,7 +12594,9 @@ async function confirmarRecebido() {
   if(!dtrecebido){ alert('Informe a data do recebimento.'); return; }
   if (dataFuturaBloqueada(dtrecebido, 'Data do Recebimento', 'modal-recebido-data')) return;
   if(!banco){ alert('Selecione o banco/conta em que o valor foi recebido.'); return; }
+  if (!validarBancoLiberado(banco, true, null)) return;
   const l=db.lancreceber.find(x=>x.id===id); if(!l) return;
+  if (!confirmarTrocaDeContaBloqueada(l, banco, parcIdx)) return;
   const n = l.parcelas || 1;
   // Guarda o estado anterior para poder reverter caso a gravação no banco falhe.
   const anterior = { banco: l.banco, tipo_pag: l.tipo_pag, parcela_datas: l.parcela_datas, recebido: l.recebido, dtrecebido: l.dtrecebido };
@@ -15524,9 +15548,70 @@ function getBancoNome(id) {
   return b ? b.nome : (id || '—');
 }
 
+// ── CONTAS BLOQUEADAS ─────────────────────────────────────────────
+// Uma conta bloqueada não aceita mais pagamentos, recebimentos nem
+// transferências: ela some das listas de escolha e o sistema recusa
+// gravar movimento novo nela. O histórico continua aparecendo (saldo,
+// fluxo diário, filtros). A lista fica na tabela "config" (chave
+// "bancos_bloqueados"), compartilhada por todos os computadores.
+var bancosBloqueados = new Set();
+function bancoBloqueado(id) { return !!id && bancosBloqueados.has(id); }
+// Conta que pode ser sugerida num formulário de pagamento/recebimento
+function bancoParaUso(id) { return bancoBloqueado(id) ? '' : (id || ''); }
+// Opções das listas de escolha de conta. A conta bloqueada fica como opção
+// oculta e desabilitada: não aparece para escolher, mas um lançamento antigo
+// que já está nela continua mostrando a conta ao ser editado.
+function _optsBancosUso(primeira) {
+  return primeira + db.bancos.map(b => bancoBloqueado(b.id)
+    ? `<option value="${esc(b.id)}" hidden disabled>🔒 ${esc(b.nome)} (bloqueada)</option>`
+    : `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join('');
+}
+// Valida a conta escolhida antes de gravar. "antes" = { banco, pago } do
+// registro antes da edição (null quando é um lançamento novo).
+function validarBancoLiberado(banco, pagoAgora, antes) {
+  if (!bancoBloqueado(banco)) return true;
+  // Lançamento que já estava pago/recebido nessa conta: é histórico, pode ser corrigido
+  if (antes && antes.banco === banco && antes.pago === 'sim') return true;
+  // Lançamento em aberto que já tinha essa conta e continua em aberto: não movimenta a conta
+  if (antes && antes.banco === banco && !pagoAgora) return true;
+  alert(`🔒 A conta "${getBancoNome(banco)}" está bloqueada e não aceita novos pagamentos, recebimentos ou transferências.\n\nEscolha outra conta ou desbloqueie esta em Bancos / Caixas.`);
+  return false;
+}
+// O sistema guarda uma conta por lançamento. Se um lançamento parcelado tem
+// parcelas já pagas numa conta bloqueada e a próxima parcela vai para outra
+// conta, as parcelas antigas também mudam de conta — avisa antes.
+function confirmarTrocaDeContaBloqueada(l, bancoNovo, parcIdx) {
+  if (!l || !bancoBloqueado(l.banco) || l.banco === bancoNovo) return true;
+  const n = l.parcelas || 1;
+  if (n <= 1) return true;
+  let pagos = [];
+  try { pagos = _parseParcelas(l.parcela_datas).pagos || []; } catch (e) { pagos = []; }
+  const qtd = pagos.slice(0, n).filter((p, i) => p === true && (i + 1) !== parcIdx).length;
+  if (!qtd) return true;
+  return confirm(`Atenção: ${qtd} parcela(s) deste lançamento já foram baixadas na conta bloqueada "${getBancoNome(l.banco)}".\n\n`
+    + `Como o sistema guarda uma única conta por lançamento, essas parcelas também passarão para "${getBancoNome(bancoNovo)}" e o saldo da conta bloqueada vai mudar.\n\nDeseja continuar?`);
+}
+async function toggleBloqueioBanco(id) {
+  const b = db.bancos.find(x => x.id === id); if (!b) return;
+  const bloquear = !bancoBloqueado(id);
+  const msg = bloquear
+    ? `Bloquear a conta "${b.nome}"?\n\nEla deixa de aparecer nas telas de pagamento, recebimento e transferência, e o sistema não aceitará novos lançamentos nela.\n\nO saldo e o histórico continuam aparecendo normalmente.`
+    : `Desbloquear a conta "${b.nome}"?\n\nEla volta a aceitar pagamentos, recebimentos e transferências.`;
+  if (!confirm(msg)) return;
+  // Lê a lista atual do servidor para não desfazer o que outro computador mudou
+  let lista = Array.from(bancosBloqueados);
+  const atual = await sbFetch('config', 'GET', null, '?key=eq.bancos_bloqueados&limit=1');
+  if (atual && atual.length) { try { lista = JSON.parse(atual[0].value) || []; } catch (e) {} }
+  const set = new Set(lista);
+  if (bloquear) set.add(id); else set.delete(id);
+  const ok = await _gravarConfig('bancos_bloqueados', Array.from(set));
+  if (!ok) { alert('❌ Não foi possível salvar o bloqueio da conta.' + (typeof sbErroMsg === 'function' ? sbErroMsg() : '')); return; }
+  bancosBloqueados = set;
+  renderBancos(); populateBancoSelects();
+}
+
 function populateBancoSelects() {
-  const opts = '<option value="">Não informado</option>' +
-    db.bancos.map(b => `<option value="${b.id}">${b.nome}</option>`).join('');
+  const opts = _optsBancosUso('<option value="">Não informado</option>');
   ['l-banco','lr-banco','edit-banco','elr-banco','modal-recebido-banco','modal-pago-banco','mp-banco','mr-banco','cob-bx-banco'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { const val=el.value; el.innerHTML=opts; if(val) el.value=val; }
@@ -15537,7 +15622,7 @@ function populateBancoSelects() {
     if (!el) return;
     const val = el.value;
     el.innerHTML = '<option value="">Todas</option>' +
-      db.bancos.map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join('') +
+      db.bancos.map(b => `<option value="${esc(b.id)}">${bancoBloqueado(b.id) ? '🔒 ' : ''}${esc(b.nome)}</option>`).join('') +
       '<option value="__sem_banco__">(Sem banco informado)</option>' +
       '<option value="__excluida__">⚠ Conta excluída</option>';
     if (val) el.value = val;
@@ -15548,7 +15633,7 @@ function populateBancoSelects() {
     if (!el) return;
     const val = el.value;
     el.innerHTML = '<option value="">Todas as Contas</option>' +
-      db.bancos.map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join('');
+      db.bancos.map(b => `<option value="${esc(b.id)}">${bancoBloqueado(b.id) ? '🔒 ' : ''}${esc(b.nome)}</option>`).join('');
     if (val) el.value = val;
   });
   populateTransfSelects();
@@ -16152,6 +16237,8 @@ const BK_IC = {
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   flx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>',
   edt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  lck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  unl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
   chq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14h5M15 11h3"/></svg>',
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
 };
@@ -16236,7 +16323,8 @@ function renderBancos() {
         <div class="cxb-comp-leg">${comp.map(c => `<span><em style="background:${c.cor}"></em>${_bkEsc(c.b.nome)} <b>${(c.saldo / somaPos * 100).toFixed(1)}%</b></span>`).join('')}</div>
       </div>` : ''}`;
   }
-  if (qtd) qtd.textContent = `· ${db.bancos.length} cadastrada${db.bancos.length === 1 ? '' : 's'}`;
+  const nBloq = db.bancos.filter(b => bancoBloqueado(b.id)).length;
+  if (qtd) qtd.textContent = `· ${db.bancos.length} cadastrada${db.bancos.length === 1 ? '' : 's'}${nBloq ? ` · ${nBloq} bloqueada${nBloq === 1 ? '' : 's'}` : ''}`;
 
   el.innerHTML = contas.map(c => {
     const b = c.b, id = _bkEsc(b.id);
@@ -16248,7 +16336,9 @@ function renderBancos() {
     const pct = somaPos > 0 && c.saldo > 0 ? c.saldo / somaPos * 100 : 0;
     const dias = c.ult ? diffDias(c.ult, hoje) : null;
     const ultTxt = c.ult ? `<b>${fmtDate(c.ult)}</b> · ${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias'}` : 'sem movimentação';
-    return `<div class="cxb-card ${c.saldo < -0.005 ? 'neg' : ''}" style="--bk:${c.cor}">
+    const bloq = bancoBloqueado(b.id);
+    return `<div class="cxb-card ${c.saldo < -0.005 ? 'neg' : ''} ${bloq ? 'bloq' : ''}" style="--bk:${c.cor}">`
+      + (bloq ? `<div class="cxb-bloq-faixa" onclick="toggleBloqueioBanco('${id}')" title="Clique para desbloquear">${BK_IC.lck} Bloqueada · não aceita novos lançamentos</div>` : '') + `
       <div class="cxb-top">
         <div class="cxb-logo">${ic}</div>
         <div class="cxb-id" onclick="bkVerFluxo('${id}')" title="Ver o fluxo diário desta conta">
@@ -16274,6 +16364,7 @@ function renderBancos() {
         <div class="cxb-acts">
           ${custodia ? `<button class="cxb-ic chq" onclick="abrirChequesSaldoInicial('${id}')" title="Lançar cheques que já estavam em mãos">${BK_IC.chq}</button>` : ''}
           <button class="cxb-ic" onclick="bkVerFluxo('${id}')" title="Fluxo diário desta conta">${BK_IC.flx}</button>
+          <button class="cxb-ic ${bloq ? 'lck on' : 'lck'}" onclick="toggleBloqueioBanco('${id}')" title="${bloq ? 'Desbloquear conta (voltar a aceitar lançamentos)' : 'Bloquear conta (não aceitar mais lançamentos)'}">${bloq ? BK_IC.lck : BK_IC.unl}</button>
           <button class="cxb-ic" onclick="editBanco('${id}')" title="Editar">${BK_IC.edt}</button>
           <button class="cxb-ic del" onclick="deleteBanco('${id}')" title="Excluir">${BK_IC.del}</button>
         </div>
@@ -16357,8 +16448,7 @@ async function deleteBanco(id) {
 // TRANSFERÊNCIA ENTRE CONTAS
 // ══════════════════════════════════════════════════════════════════
 function populateTransfSelects() {
-  const opts = '<option value="">Selecione...</option>' +
-    db.bancos.map(b => `<option value="${b.id}">${b.nome}</option>`).join('');
+  const opts = _optsBancosUso('<option value="">Selecione...</option>');
   ['transf-origem','transf-destino'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { const val = el.value; el.innerHTML = opts; if (val) el.value = val; }
@@ -16373,6 +16463,7 @@ async function saveTransferencia() {
   const obs = document.getElementById('transf-obs').value;
   if (!origem || !destino) { alert('Selecione a conta de origem e a conta de destino.'); return; }
   if (origem === destino) { alert('A conta de origem deve ser diferente da conta de destino.'); return; }
+  if (!validarBancoLiberado(origem, true, null) || !validarBancoLiberado(destino, true, null)) return;
   if (!valor || valor <= 0) { alert('Informe um valor de transferência maior que zero.'); return; }
   if (!data) { alert('Informe a data da transferência.'); return; }
   // Transferência é movimento entre contas próprias, que são compartilhadas
@@ -20030,7 +20121,7 @@ function abrirBaixaCobranca(lancId, parcIdx) {
   document.getElementById('cob-bx-data').value = today();
   document.getElementById('cob-bx-valor').value = '';
   document.getElementById('cob-bx-obs').value = '';
-  const selB = document.getElementById('cob-bx-banco'); if (selB) selB.value = l.banco || '';
+  const selB = document.getElementById('cob-bx-banco'); if (selB) selB.value = bancoParaUso(l.banco);
   const selF = document.getElementById('cob-bx-forma'); if (selF) selF.value = '';
   renderBaixasCobranca();
   openModal('modal-cob-baixa');
@@ -20087,6 +20178,7 @@ async function addBaixaCobranca() {
   if (isNaN(valor) || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
   if (!forma) { alert('Selecione a forma de recebimento (PIX, dinheiro, cheque...).'); return; }
   if (!banco) { alert('Selecione o banco/conta em que o valor entrou.'); return; }
+  if (!validarBancoLiberado(banco, true, null)) return;
 
   const reg = cobGet(lancId, parcIdx);
   const jaPago = cobTotalBaixas(lancId, parcIdx);
