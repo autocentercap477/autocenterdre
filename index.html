@@ -3931,7 +3931,15 @@ tr.cob-dia-vazio > td {
       </div>
     </div>
     <div id="l-parcela-dates" style="display:none;margin-bottom:16px;">
-      <div style="font-size:12px;font-weight:600;color:#ea580c;margin-bottom:10px;padding:8px 12px;background:#fff1e6;border-radius:6px;border-left:3px solid #ea580c;">
+      <div id="l-dre-base-wrap" style="margin-bottom:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+            <label for="l-dre-base" style="font-size:12.5px;font-weight:700;color:#334155;display:block;margin-bottom:6px;">Lançar as parcelas na DRE por</label>
+            <select id="l-dre-base" onchange="dreBaseHint('l')" style="max-width:420px">
+              <option value="vencimento" selected>Vencimento — cada parcela no mês em que vence</option>
+              <option value="competencia">Competência — valor total no mês da compra</option>
+            </select>
+            <div id="l-dre-base-hint" style="font-size:12px;color:#64748b;margin-top:6px;line-height:1.4"></div>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:#ea580c;margin-bottom:10px;padding:8px 12px;background:#fff1e6;border-radius:6px;border-left:3px solid #ea580c;">
         📅 Datas e valores de cada parcela — preenchidos automaticamente, edite se precisar
       </div>
       <div id="l-parcela-dates-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
@@ -4803,7 +4811,15 @@ tr.cob-dia-vazio > td {
     </div>
     <!-- Datas manuais de parcelas no modal -->
     <div id="edit-parcela-dates" style="display:none;margin-bottom:16px;">
-      <div style="font-size:12px;font-weight:600;color:#ea580c;margin-bottom:10px;padding:8px 12px;background:#fff1e6;border-radius:6px;border-left:3px solid #ea580c;">
+      <div id="edit-dre-base-wrap" style="margin-bottom:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+            <label for="edit-dre-base" style="font-size:12.5px;font-weight:700;color:#334155;display:block;margin-bottom:6px;">Lançar as parcelas na DRE por</label>
+            <select id="edit-dre-base" onchange="dreBaseHint('edit')" style="max-width:420px">
+              <option value="vencimento" selected>Vencimento — cada parcela no mês em que vence</option>
+              <option value="competencia">Competência — valor total no mês da compra</option>
+            </select>
+            <div id="edit-dre-base-hint" style="font-size:12px;color:#64748b;margin-top:6px;line-height:1.4"></div>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:#ea580c;margin-bottom:10px;padding:8px 12px;background:#fff1e6;border-radius:6px;border-left:3px solid #ea580c;">
         📅 Datas e valores de cada parcela — preenchidos automaticamente, edite se precisar
       </div>
       <div id="edit-parcela-dates-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
@@ -7400,8 +7416,21 @@ async function saveLancamento() {
   if (parcelas > 1 && pago === 'sim') {
     lanc.parcela_datas = _marcarTodasParcelasPagas(lanc.parcela_datas, parcelas, dtpagoNovo);
   }
-  const rL = await sbFetch('lancamentos', 'POST', lanc);
-  if(!rL) { alert('❌ Erro ao salvar lançamento. Verifique sua conexão e tente novamente.'); return; }
+  // Como as parcelas entram na DRE (vencimento ou competência). Só parcelado.
+  const _selDBNovo = document.getElementById('l-dre-base');
+  if (parcelas > 1 && _selDBNovo) lanc.dre_base = _selDBNovo.value === 'competencia' ? 'competencia' : 'vencimento';
+  let rL = await sbFetch('lancamentos', 'POST', lanc);
+  let _semColDreBase = false;
+  if (!rL && lanc.dre_base) {
+    const det = String((_sbUltimoErro && _sbUltimoErro.detalhe) || '').toLowerCase();
+    if (/dre_base|column|schema/.test(det)) {
+      delete lanc.dre_base;
+      rL = await sbFetch('lancamentos', 'POST', lanc);
+      if (rL) _semColDreBase = true;
+    }
+  }
+  if(!rL) { alert('❌ Erro ao salvar lançamento.' + sbErroMsg()); return; }
+  if (_semColDreBase) avisoColunaDreBase();
   if (ehCustoFixo) {
     const geradosCf = await cfSincronizarRecorrencias(lanc, _vigTemp.l, true);
     const okCf = await cfSalvarNoBanco(lanc.id, true, _vigTemp.l, geradosCf);
@@ -7432,6 +7461,8 @@ function clearLancamento() {
   try { set('l-empresa', empresaAtual() || ''); } catch(e) { set('l-empresa',''); }
   set('l-dtpago','');
   limparGradeParcelas('l-parcela-dates');
+  const _dbNovo = document.getElementById('l-dre-base');
+  if (_dbNovo) { _dbNovo.value = 'vencimento'; dreBaseHint('l'); }
   const cfChk = document.getElementById('l-custofixo');
   if (cfChk) cfChk.checked = false;
   _vigTemp.l = [];
@@ -8023,6 +8054,8 @@ function editLancamento(id) {
   populateDreCatSelects();
   const ecd = document.getElementById('edit-catdre');
   if (ecd) ecd.value = l.cat_dre || '';
+  const _selDreBase = document.getElementById('edit-dre-base');
+  if (_selDreBase) { _selDreBase.value = l.dre_base === 'competencia' ? 'competencia' : 'vencimento'; dreBaseHint('edit'); }
   // Data do pagamento (só aparece quando o lançamento está como Pago)
   const edtp = document.getElementById('edit-dtpago');
   if (edtp) edtp.value = l.dtpago || '';
@@ -8067,6 +8100,12 @@ async function updateLancamento() {
   }
   const _empEdit = empresaDoForm('edit-empresa');
   if (_empEdit === null) return;
+  // Como as parcelas entram na DRE. Precisa da coluna dre_base na tabela
+  // lancamentos (criada uma única vez no Supabase).
+  const _selDB = document.getElementById('edit-dre-base');
+  const _parcEdit = parseInt(document.getElementById('edit-parcelas').value) || 1;
+  const _dreBaseEdit = _parcEdit > 1 ? ((_selDB && _selDB.value === 'competencia') ? 'competencia' : 'vencimento') : null;
+  const _colDreBase = db.lancamentos.some(x => x && Object.prototype.hasOwnProperty.call(x, 'dre_base'));
   l.empresa_id = _empEdit;
   l.dtcompra = document.getElementById('edit-dtcompra').value;
   l.dtprev = document.getElementById('edit-dtprev').value;
@@ -8098,9 +8137,12 @@ async function updateLancamento() {
     parcelas: l.parcelas, financeiro: l.financeiro,
     pago: l.pago, tipo_pag: l.tipo_pag, banco: l.banco, obs: l.obs,
     cat_dre: l.cat_dre, dtpago: l.dtpago,
-    parcela_datas: l.parcela_datas
+    parcela_datas: l.parcela_datas,
+    ...(_colDreBase ? { dre_base: _dreBaseEdit } : {})
   }, `?id=eq.${l.id}`);
   if (!okU) { alert('❌ Não foi possível salvar a edição no banco de dados.' + sbErroMsg()); return; }
+  if (_colDreBase) l.dre_base = _dreBaseEdit;
+  else if (_dreBaseEdit) avisoColunaDreBase();
   // Mês de um custo fixo editado à mão: fica marcado como ajustado e deixa de
   // ser sobrescrito quando as vigências do custo fixo forem salvas de novo.
   await cfRegistrarAjusteMes(l, _antesCf);
@@ -11264,6 +11306,7 @@ function toggleParcelaDates(selectId, containerid) {
 
   const auto = calcularParcelasAuto(containerid, n);
   container.style.display = '';
+  if (typeof dreBaseHint === 'function') dreBaseHint(selectId.replace(/-parcelas$/, ''));
   grid.innerHTML = Array.from({length: n}, (_, i) => `
     <div style="background:#faf9f8;border:1.5px solid #e7e5e4;border-radius:8px;padding:10px 12px;">
       <div style="font-size:11px;font-weight:700;color:#ea580c;margin-bottom:8px;">Parcela ${i+1}/${n}</div>
@@ -14390,7 +14433,9 @@ function renderDre() {
     const grupoId = catId ? getDreCatGrupo(catId) : null;
     if (!grupoId) return;
     // A base é decidida depois de saber em que conta o lançamento cai
-    const ocorrencias = _dreOcorrencias(l, baseDoGrupo(grupoId), ano, 'pagar');
+    // Opção do lançamento parcelado ("Lançar as parcelas na DRE por") vale por
+    // cima da base da tela; sem opção gravada, segue a base da tela.
+    const ocorrencias = _dreOcorrencias(l, _dreBaseLanc(l) || baseDoGrupo(grupoId), ano, 'pagar');
     if (!ocorrencias.length) return;
     ocorrencias.forEach(o => {
       const m = o.mes;
@@ -14668,6 +14713,28 @@ function renderDre() {
 //    é assim que se enxerga a amortização de empréstimos ou as compras
 //    parceladas em 30/60/90 dias caindo mês a mês.
 // ──────────────────────────────────────────────────────────────────
+// "Lançar as parcelas na DRE por" (opção do lançamento parcelado a pagar).
+// Retorna 'vencimento' ou 'competencia'; null = segue a base escolhida na tela da DRE
+// (lançamentos antigos, sem a opção gravada, e lançamentos à vista).
+function _dreBaseLanc(l) {
+  if (!l || (l.parcelas || 1) <= 1) return null;
+  return (l.dre_base === 'vencimento' || l.dre_base === 'competencia') ? l.dre_base : null;
+}
+// Texto de ajuda da escolha "Lançar as parcelas na DRE por" (prefixo l / edit)
+function dreBaseHint(pref) {
+  const sel = document.getElementById(pref + '-dre-base');
+  const hint = document.getElementById(pref + '-dre-base-hint');
+  if (!sel || !hint) return;
+  hint.textContent = sel.value === 'competencia'
+    ? 'O valor total aparece na DRE no mês da Data da Compra. As parcelas continuam com seus vencimentos no Contas a Pagar.'
+    : 'Cada parcela aparece na DRE no mês do seu vencimento, mesmo com a DRE em Competência (use as datas abaixo para ajustar).';
+}
+// Avisa (uma vez por sessão) que falta a coluna para guardar a opção.
+function avisoColunaDreBase() {
+  if (window._avisoDreBaseCol) return;
+  window._avisoDreBaseCol = true;
+  alert('Lançamento salvo, mas a opção "Lançar as parcelas na DRE por" não foi guardada: falta uma coluna no banco de dados. Enquanto isso, a DRE segue a base escolhida na tela.\n\nNo Supabase → SQL Editor, rode uma única vez:\n\nalter table lancamentos add column if not exists dre_base text;\n\nDepois recarregue o sistema e salve de novo os lançamentos parcelados que quiser ajustar.');
+}
 function _dreOcorrencias(l, base, ano, tipo) {
   const res = [];
   const quitadoTudo = tipo === 'receber' ? (l.recebido === 'sim') : (l.pago === 'sim');
